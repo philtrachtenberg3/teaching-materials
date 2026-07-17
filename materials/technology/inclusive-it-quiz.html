@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT Inclusive Language Quiz</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+
+  :root {
+    --bg: #0d0d14;
+    --surface: #14141f;
+    --surface2: #1c1c2e;
+    --border: #2a2a40;
+    --accent: #f5c518;
+    --accent2: #ff6b6b;
+    --accent3: #4ecdc4;
+    --text: #f0f0f0;
+    --muted: #888;
+    --green: #5fffb0;
+    --purple: #b57bff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+
+  .eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    max-width: 600px;
+  }
+
+  h1 span {
+    color: var(--accent);
+  }
+
+  .subtitle {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 400;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    width: 100%;
+    max-width: 640px;
+    margin-bottom: 1.5rem;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* Card */
+  .card-wrap {
+    width: 100%;
+    max-width: 640px;
+    perspective: 1200px;
+    margin-bottom: 1.5rem;
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    min-height: 340px;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+  }
+
+  .card.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    width: 100%;
+    min-height: 340px;
+    backface-visibility: hidden;
+    border-radius: 16px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+  }
+
+  .card-front {
+    background: var(--surface);
+  }
+
+  .card-back {
+    background: var(--surface2);
+    transform: rotateY(180deg);
+    border-color: var(--accent2);
+  }
+
+  .card-back.good {
+    border-color: var(--green);
+  }
+
+  /* Front face */
+  .card-category {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.7rem;
+    border-radius: 99px;
+    display: inline-flex;
+    align-self: flex-start;
+    margin-bottom: 1.5rem;
+    font-weight: 700;
+  }
+
+  .cat-racist { background: rgba(255, 107, 107, 0.15); color: var(--accent2); }
+  .cat-gendered { background: rgba(181, 123, 255, 0.15); color: var(--purple); }
+  .cat-ableist { background: rgba(78, 205, 196, 0.15); color: var(--accent3); }
+  .cat-violent { background: rgba(255, 160, 50, 0.15); color: #ffa032; }
+
+  .card-term {
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .card-tech-def {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  .flip-hint {
+    margin-top: 1.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: color 0.2s;
+  }
+
+  .card:hover .flip-hint {
+    color: var(--accent);
+  }
+
+  .flip-hint::before {
+    content: '↩';
+    font-size: 1rem;
+  }
+
+  /* Back face */
+  .back-header {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 0.8rem;
+  }
+
+  .card-back.good .back-header {
+    color: var(--green);
+  }
+
+  .back-origin {
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-bottom: 1.2rem;
+    flex: 1;
+  }
+
+  .alternative-box {
+    background: rgba(0,0,0,0.3);
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    margin-top: auto;
+  }
+
+  .alternative-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 0.3rem;
+  }
+
+  .alternative-text {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* Discussion prompt */
+  .discussion-box {
+    width: 100%;
+    max-width: 640px;
+    background: rgba(245, 197, 24, 0.07);
+    border: 1px solid rgba(245, 197, 24, 0.2);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+
+  .discussion-box.visible {
+    display: block;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .discussion-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+
+  .discussion-text {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #d0c8a0;
+  }
+
+  /* Nav */
+  .nav {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+
+  button {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border: none;
+    border-radius: 8px;
+    padding: 0.7rem 1.4rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+  }
+
+  .btn-primary:hover {
+    background: #ffe050;
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Category filter */
+  .filter-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+
+  .filter-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.9rem;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 700;
+  }
+
+  .filter-btn.active-all { border-color: var(--accent); color: var(--accent); background: rgba(245,197,24,0.1); }
+  .filter-btn.active-racist { border-color: var(--accent2); color: var(--accent2); background: rgba(255,107,107,0.1); }
+  .filter-btn.active-gendered { border-color: var(--purple); color: var(--purple); background: rgba(181,123,255,0.1); }
+  .filter-btn.active-ableist { border-color: var(--accent3); color: var(--accent3); background: rgba(78,205,196,0.1); }
+  .filter-btn.active-violent { border-color: #ffa032; color: #ffa032; background: rgba(255,160,50,0.1); }
+
+  /* End screen */
+  .end-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1rem;
+    max-width: 500px;
+  }
+
+  .end-screen.visible {
+    display: flex;
+    animation: fadeIn 0.5s ease;
+  }
+
+  .end-emoji { font-size: 3rem; }
+  .end-title { font-size: 2rem; font-weight: 800; }
+  .end-sub { color: var(--muted); line-height: 1.6; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .main-content { width: 100%; display: flex; flex-direction: column; align-items: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Tecnología · Actividad</div>
+  <h1>Words in the Machine<br><span>Inclusive Language in IT</span></h1>
+  <p class="subtitle">Click each card to reveal the hidden history behind the term</p>
+</header>
+
+<div class="filter-row">
+  <button class="filter-btn active-all" onclick="setFilter('all', this)">All terms</button>
+  <button class="filter-btn" onclick="setFilter('racist', this)">🔴 Race-related</button>
+  <button class="filter-btn" onclick="setFilter('gendered', this)">🟣 Gendered</button>
+  <button class="filter-btn" onclick="setFilter('ableist', this)">🟦 Ableist</button>
+  <button class="filter-btn" onclick="setFilter('violent', this)">🟠 Violent</button>
+</div>
+
+<div class="main-content" id="mainContent">
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progressText">Card 1 of 8</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="card-wrap">
+    <div class="card" id="card" onclick="flipCard()">
+      <div class="card-face card-front" id="cardFront">
+        <!-- filled by JS -->
+      </div>
+      <div class="card-face card-back" id="cardBack">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+
+  <div class="discussion-box" id="discussionBox">
+    <div class="discussion-label">💬 Class discussion</div>
+    <div class="discussion-text" id="discussionText"></div>
+  </div>
+
+  <div class="nav">
+    <button class="btn-ghost" id="prevBtn" onclick="navigate(-1)">← Back</button>
+    <button class="btn-primary" id="nextBtn" onclick="navigate(1)">Next card →</button>
+  </div>
+</div>
+
+<div class="end-screen" id="endScreen">
+  <div class="end-emoji">🎉</div>
+  <div class="end-title">All done!</div>
+  <div class="end-sub">You've seen how everyday tech language carries hidden history — from slavery to gender bias, ableism, and military violence.<br><br>Language shapes how we think. Changing it is a small but real act of inclusion.</div>
+  <button class="btn-primary" onclick="restart()" style="margin-top:1rem">Start again</button>
+</div>
+
+<script>
+const allCards = [
+  // ── RACE-RELATED ──────────────────────────────────────────
+  {
+    category: 'racist',
+    term: 'Master / Slave',
+    techDef: 'A system architecture where one device or process (master) controls one or more others (slaves). Used in databases, Git branches, and hardware like hard drives.',
+    origin: 'The word "slave" is never not associated with slavery. This metaphor directly borrows the language of human enslavement — one entity that commands, many that simply obey. Tech companies like GitHub, GitLab, and Android have now replaced this with cleaner, more descriptive terms.',
+    alternative: 'Primary / Replica → Leader / Follower → Main / Secondary',
+    discussion: 'GitHub renamed its default branch from "master" to "main" in 2021. Do you think a single word can cause harm? Does intention matter?'
+  },
+  {
+    category: 'racist',
+    term: 'Whitelist / Blacklist',
+    techDef: 'A whitelist allows certain users, IPs, or programs access. A blacklist blocks them. Used constantly in cybersecurity, spam filters, and firewalls.',
+    origin: 'These terms reinforce a "white = good, black = bad" association. The earliest known use of "blacklist" traces to the era of African enslavement. This color-coded moral framing shows up in many words: blackmail, black market, black sheep — versus whitewash, white knight.',
+    alternative: 'Allowlist / Denylist → Blocklist → Include list / Exclude list',
+    discussion: 'Can you think of other words in Spanish or English where "black" means bad and "white" means good? Where do you think this pattern comes from?'
+  },
+  {
+    category: 'racist',
+    term: 'Black hat / White hat',
+    techDef: 'Used in cybersecurity: a "black hat" hacker is a criminal, a "white hat" hacker is an ethical security researcher who finds vulnerabilities to help companies fix them.',
+    origin: 'The metaphor comes from old Western films where villains wore black hats and heroes wore white hats. But the underlying "black = evil, white = good" pattern reinforces the same racial bias as blacklist/whitelist. The meaning is clear without the color coding.',
+    alternative: 'Malicious hacker / Ethical hacker → Unethical / Authorized',
+    discussion: 'Does it matter if something was originally about cowboys and not race, if the effect of the language is the same? Is intention everything?'
+  },
+  {
+    category: 'racist',
+    term: 'Grandfathered in',
+    techDef: 'When existing users, features, or systems are exempt from a new rule — they keep the old conditions even though new users don\'t. E.g. "Your plan is grandfathered in at the old price."',
+    origin: '"Grandfather clauses" were used in US laws after the Civil War to let white voters keep their voting rights under different rules than Black voters. So "grandfathering" was literally a mechanism to protect white privilege. This is one of the most surprising ones — it sounds so innocent.',
+    alternative: 'Legacy exception → Pre-existing condition → Exempt from change',
+    discussion: 'This term sounds completely harmless. Does that make it more or less of a problem? Should we care about the history of a word if most people don\'t know it?'
+  },
+  {
+    category: 'racist',
+    term: 'Native feature',
+    techDef: 'A feature that is built into a platform or operating system by default, rather than added by a third party. "That\'s a native iOS feature, not something we built."',
+    origin: 'Using "native" to mean "original" or "belonging naturally" borrows from colonial language that divided people into "natives" (indigenous, primitive) and "settlers" (civilised, added value). It frames being built-in as primitive simplicity. Indigenous people have long objected to this framing.',
+    alternative: 'Built-in feature → Core feature → Platform feature → Default feature',
+    discussion: '"Going native," "native speaker" — the word appears across many contexts. Do you think the colonial meaning is really present in "native feature," or is this a stretch? Where do you draw the line?'
+  },
+  // ── GENDERED ──────────────────────────────────────────────
+  {
+    category: 'gendered',
+    term: 'Manpower / Man hours',
+    techDef: 'Used to describe the human effort or time required to complete a technical project. "This migration will take 200 man hours."',
+    origin: 'These terms assume the workforce is male by default. They emerged at a time when paid technical work was exclusively done by men. Using them today invisibilises women, non-binary people, and everyone else — as if they contribute no "man" hours at all.',
+    alternative: 'Workforce / Labor → Work hours / Person hours → Staff effort',
+    discussion: 'Women are still underrepresented in tech careers. Do you think the language we use influences who feels welcome in a field?',
+    goodAlternative: true
+  },
+  {
+    category: 'gendered',
+    term: '"Guys" for a group',
+    techDef: 'Extremely common in tech culture: "Hey guys, the server is down." Used to address any team or group, regardless of who\'s actually in it.',
+    origin: '"Guys" is grammatically masculine in English. When used for mixed or all-female groups, it subtly tells everyone who isn\'t a man that they\'re a default exception. Research shows people unconsciously picture men when they hear "guys," even when told it\'s gender-neutral.',
+    alternative: 'Folks → Everyone → Team → People → All',
+    discussion: 'In Spanish, the masculine plural (e.g. "chicos") is used as the default for mixed groups. Do you think this is a problem in Spanish too? Is this changing?',
+    goodAlternative: true
+  },
+  {
+    category: 'gendered',
+    term: 'Middleman',
+    techDef: 'A server, service, or person that sits between two others and passes information or requests. Common in networking, APIs, and software architecture.',
+    origin: 'Like "manpower," this assumes the role is held by a man. It\'s a small thing — but in documentation read by millions of developers, these defaults add up to signal who tech is "for."',
+    alternative: 'Intermediary → Mediator → Proxy → Go-between → Liaison',
+    discussion: 'These are small word changes, but some engineers resist them. Why do you think that is? What might they be worried about?',
+    goodAlternative: true
+  },
+  // ── ABLEIST ───────────────────────────────────────────────
+  {
+    category: 'ableist',
+    term: 'Sanity check',
+    techDef: 'A quick, basic test to verify that something works before running more detailed checks. "Let\'s do a sanity check on the API before we deploy."',
+    origin: 'This uses mental illness ("insanity") as a metaphor for failure or unreliability. It implies that someone who is mentally ill would produce incorrect or broken output — which is both inaccurate and stigmatising for people who live with mental health conditions.',
+    alternative: 'Confidence check → Smoke test → Quick check → Gut check → Soundness check',
+    discussion: 'Tech also uses words like "crazy bug," "insane performance," "lame solution." Have you used any of these? How might they feel to someone with a disability?',
+    goodAlternative: true
+  },
+  {
+    category: 'ableist',
+    term: 'Crippled',
+    techDef: 'Used to describe software or hardware that has been deliberately limited in functionality — often a trial version with key features disabled. "The free tier gives you a crippled version of the tool."',
+    origin: '"Crippled" is a term for a person with a physical disability, historically used as a slur. Applying it to software frames disability as deficiency — something broken, lesser, incomplete. It\'s a casual dehumanisation of disabled people\'s bodies as a metaphor for "less than."',
+    alternative: 'Limited version → Restricted → Feature-limited → Reduced functionality → Trial mode',
+    discussion: 'Words like "lame," "blind spot," "tone deaf," and "dumb terminal" also use disability as a negative metaphor in tech. Can you think of any others?',
+    goodAlternative: true
+  },
+  {
+    category: 'ableist',
+    term: 'Dummy value',
+    techDef: 'A placeholder value used in testing or development when the real data isn\'t available yet. "Use a dummy value for the user ID until the database is ready."',
+    origin: 'The word "dummy" derives from "dumb" — historically used as a slur for people who are mute or have speech impairments. In tech it appears constantly: dummy data, dummy variable, dummy endpoint. The term is so embedded that most developers never notice its origin.',
+    alternative: 'Placeholder → Stub → Mock value → Sample data → Test value',
+    discussion: '"Dumb terminal," "dumb pipe," "deaf to requests" — tech uses disability as shorthand for "passive" or "unresponsive." Why do you think these metaphors became so common?',
+    goodAlternative: true
+  },
+  // ── VIOLENT ───────────────────────────────────────────────
+  {
+    category: 'violent',
+    term: 'DMZ',
+    techDef: 'Demilitarized Zone — a part of a network that sits between the public internet and a private internal network, acting as a buffer zone for servers that need to be publicly accessible.',
+    origin: 'Borrowed directly from military terminology for a strip of land between two hostile states where no military forces are permitted — the most famous being the Korean DMZ, a legacy of a war that killed millions. Tech casually adopted the entire concept of a war buffer zone as a metaphor for a network security layer.',
+    alternative: 'Perimeter network → Screened subnet → Buffer network → Neutral zone',
+    discussion: 'Tech is full of military language: firewall, exploit, payload, target, threat actor, deploy. Why do you think cybersecurity borrowed so heavily from warfare? Does that framing affect how we think about it?'
+  },
+  {
+    category: 'violent',
+    term: 'Kill (a process)',
+    techDef: 'To forcibly stop a running program or process. "Kill the server process and restart it." Also appears as: kill switch, kill command, killall.',
+    origin: 'In computing, "kill" is used dozens of times a day by developers, but it\'s still the word for ending a life. Alternatives exist that are equally precise and much clearer about what\'s actually happening technically — stopping or terminating a process.',
+    alternative: 'Stop → Terminate → End → Shut down → Halt → Force-quit',
+    discussion: 'Unlike DMZ, "kill" is so common in everyday language that most people don\'t notice it. Is there a point where a word becomes so detached from its violent meaning that it no longer matters? Who gets to decide?'
+  },
+  {
+    category: 'violent',
+    term: 'Nuke / Nuke the database',
+    techDef: 'To completely wipe or delete everything — usually a database, server, or configuration. "Just nuke the whole thing and start fresh." Also: "nuke and pave" (wipe and reinstall an OS).',
+    origin: '"Nuke" refers to nuclear weapons — devices designed for mass civilian casualties. For people who lived through Hiroshima, Nagasaki, or who live near nuclear test sites (many of which were on indigenous land), this isn\'t an abstract metaphor. Using it as casual shorthand for "delete" trivialises catastrophic violence.',
+    alternative: 'Wipe → Reset → Purge → Destroy → Clear → Full reset',
+    discussion: 'Tech also says "blow away," "shoot yourself in the foot," "bullet point," "bombshell update." Do you think violent metaphors in language make us more comfortable with violence in general, or is it just words?'
+  },
+];
+
+let filteredCards = [...allCards];
+let current = 0;
+let flipped = false;
+let seen = new Set();
+
+function setFilter(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.className = 'filter-btn';
+  });
+  btn.className = `filter-btn active-${cat}`;
+
+  filteredCards = cat === 'all' ? [...allCards] : allCards.filter(c => c.category === cat);
+  current = 0;
+  seen = new Set();
+  render();
+  document.getElementById('endScreen').classList.remove('visible');
+  document.getElementById('mainContent').style.display = 'flex';
+}
+
+function render() {
+  const card = filteredCards[current];
+  if (!card) return;
+
+  const el = document.getElementById('card');
+  el.classList.remove('flipped');
+  flipped = false;
+
+  const catLabels = { racist: '🔴 Race-related', gendered: '🟣 Gendered', ableist: '🟦 Ableist', violent: '🟠 Violent language' };
+  const catClass = { racist: 'cat-racist', gendered: 'cat-gendered', ableist: 'cat-ableist', violent: 'cat-violent' };
+
+  document.getElementById('cardFront').innerHTML = `
+    <span class="card-category ${catClass[card.category]}">${catLabels[card.category]}</span>
+    <div class="card-term">${card.term}</div>
+    <div class="card-tech-def"><strong style="color:var(--text);font-size:0.8rem;font-family:'Space Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;">Technical meaning</strong><br><br>${card.techDef}</div>
+    <div class="flip-hint">Click to reveal the hidden history</div>
+  `;
+
+  const backEl = document.getElementById('cardBack');
+  backEl.className = `card-face card-back${card.goodAlternative ? ' good' : ''}`;
+  backEl.innerHTML = `
+    <div class="back-header">⚠ The hidden history</div>
+    <div class="back-origin">${card.origin}</div>
+    <div class="alternative-box">
+      <div class="alternative-label">✦ Inclusive alternative</div>
+      <div class="alternative-text">${card.alternative}</div>
+    </div>
+  `;
+
+  const total = filteredCards.length;
+  const pct = Math.round((seen.size / total) * 100);
+  document.getElementById('progressText').textContent = `Card ${current + 1} of ${total}`;
+  document.getElementById('progressPct').textContent = `${pct}% seen`;
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').textContent = current === filteredCards.length - 1 ? 'Finish ✓' : 'Next card →';
+
+  document.getElementById('discussionBox').classList.remove('visible');
+}
+
+function flipCard() {
+  flipped = !flipped;
+  document.getElementById('card').classList.toggle('flipped', flipped);
+  seen.add(current);
+
+  if (flipped) {
+    const card = filteredCards[current];
+    const box = document.getElementById('discussionBox');
+    document.getElementById('discussionText').textContent = card.discussion;
+    setTimeout(() => box.classList.add('visible'), 350);
+    const pct = Math.round((seen.size / filteredCards.length) * 100);
+    document.getElementById('progressPct').textContent = `${pct}% seen`;
+    document.getElementById('progressFill').style.width = pct + '%';
+  } else {
+    document.getElementById('discussionBox').classList.remove('visible');
+  }
+}
+
+function navigate(dir) {
+  const next = current + dir;
+  if (next < 0) return;
+  if (next >= filteredCards.length) {
+    showEnd();
+    return;
+  }
+  current = next;
+  render();
+}
+
+function showEnd() {
+  document.getElementById('mainContent').style.display = 'none';
+  document.getElementById('endScreen').classList.add('visible');
+  document.getElementById('discussionBox').classList.remove('visible');
+}
+
+function restart() {
+  current = 0;
+  seen = new Set();
+  flipped = false;
+  document.getElementById('endScreen').classList.remove('visible');
+  document.getElementById('mainContent').style.display = 'flex';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Art Class Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    background: #1a1a2e;
+    overflow-x: hidden;
+  }
+
+  .app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    position: relative;
+  }
+
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.18;
+    pointer-events: none;
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+  .blob-1 { width: 400px; height: 400px; background: #FF6B35; top: -100px; left: -100px; animation-delay: 0s; }
+  .blob-2 { width: 350px; height: 350px; background: #4CC9F0; bottom: -80px; right: -80px; animation-delay: 3s; }
+  .blob-3 { width: 300px; height: 300px; background: #7B2FBE; top: 40%; left: 50%; animation-delay: 6s; }
+
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(40px, 30px) scale(1.1); }
+  }
+
+  .screen { display: none; width: 100%; max-width: 560px; flex-direction: column; align-items: center; gap: 22px; }
+  .screen.active { display: flex; }
+
+  #home { max-width: 700px; }
+
+  .home-title {
+    font-family: 'Permanent Marker', cursive;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    color: #fff;
+    text-align: center;
+    text-shadow: 4px 4px 0 #FF6B35;
+  }
+  .home-sub { color: #aaa; text-align: center; font-size: 1rem; margin-top: 6px; }
+
+  .game-buttons { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+
+  .game-btn {
+    cursor: pointer; border: none; border-radius: 24px;
+    padding: 28px 32px; width: 230px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    transition: transform 0.18s, box-shadow 0.18s;
+  }
+  .game-btn:hover { transform: translateY(-6px) scale(1.03); }
+  .game-btn:active { transform: scale(0.97); }
+  .game-btn.g1 { background: linear-gradient(135deg, #FF6B35, #FF9A5C); box-shadow: 0 8px 32px rgba(255,107,53,0.4); }
+  .game-btn.g2 { background: linear-gradient(135deg, #7B2FBE, #A855F7); box-shadow: 0 8px 32px rgba(123,47,190,0.4); }
+  .game-btn-emoji { font-size: 2.8rem; }
+  .game-btn-title { font-family: 'Permanent Marker', cursive; font-size: 1.2rem; color: #fff; text-align: center; }
+  .game-btn-desc  { font-size: 0.78rem; color: rgba(255,255,255,0.8); text-align: center; line-height: 1.4; }
+
+  .back-btn {
+    align-self: flex-start;
+    background: rgba(255,255,255,0.1); border: none; color: #ccc;
+    border-radius: 20px; padding: 6px 16px; cursor: pointer;
+    font-family: 'Nunito', sans-serif; font-size: 0.9rem; transition: background 0.15s;
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+  .game-label { font-family: 'Permanent Marker', cursive; font-size: 1.4rem; color: #fff; text-align: center; }
+
+  .filter-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .filter-chip {
+    border: 2px solid rgba(255,255,255,0.25); background: transparent;
+    color: rgba(255,255,255,0.6); border-radius: 20px; padding: 5px 16px;
+    font-family: 'Nunito', sans-serif; font-size: 0.82rem; font-weight: 700;
+    cursor: pointer; transition: all 0.15s; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .filter-chip.active { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.6); color: #fff; }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: scale(0.85) rotateY(-8deg); }
+    to   { opacity: 1; transform: scale(1) rotateY(0deg); }
+  }
+
+  .card-wrap { width: 100%; perspective: 1000px; }
+
+  .card {
+    border-radius: 28px; padding: 36px 28px 28px;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    animation: cardIn 0.45s cubic-bezier(0.34,1.56,0.64,1) both;
+    position: relative;
+  }
+  /* sheen with pointer-events:none so it never blocks clicks */
+  .card::before {
+    content: ''; position: absolute; inset: 0; border-radius: 28px;
+    background: rgba(255,255,255,0.07); pointer-events: none;
+  }
+  .card.g1         { background: linear-gradient(145deg,#FF6B35,#E04A12); box-shadow: 0 16px 48px rgba(255,107,53,0.45); }
+  .card.g2-emotion { background: linear-gradient(145deg,#7B2FBE,#5A1F9A); box-shadow: 0 16px 48px rgba(123,47,190,0.45); }
+  .card.g2-action  { background: linear-gradient(145deg,#0EA5D8,#0B7FAD); box-shadow: 0 16px 48px rgba(14,165,216,0.45); }
+
+  .card-emoji    { font-size: 5rem; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3)); }
+  .card-name     { font-family: 'Permanent Marker', cursive; font-size: clamp(1.8rem,5vw,2.5rem); color: #fff; text-align: center; text-shadow: 2px 2px 0 rgba(0,0,0,0.2); }
+  .card-category { font-size: 0.75rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.65); }
+
+  .card-diff { font-size: 0.78rem; font-weight: 800; padding: 4px 14px; border-radius: 20px; text-transform: uppercase; letter-spacing: 1px; }
+  .diff-easy   { background: #06D6A0; color: #fff; }
+  .diff-medium { background: #4CC9F0; color: #1a1a2e; }
+  .diff-hard   { background: #FF4D80; color: #fff; }
+
+  .hint-toggle {
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.3);
+    color: rgba(255,255,255,0.9);
+    border-radius: 20px; padding: 7px 20px;
+    cursor: pointer; font-family: 'Nunito', sans-serif;
+    font-size: 0.88rem; font-weight: 700; transition: background 0.15s;
+    position: relative; z-index: 2;
+  }
+  .hint-toggle:hover { background: rgba(255,255,255,0.28); }
+
+  @keyframes hintIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hint-box {
+    background: rgba(0,0,0,0.28); border-radius: 14px;
+    padding: 14px 18px; color: rgba(255,255,255,0.92);
+    font-size: 0.92rem; line-height: 1.55; text-align: center;
+    width: 100%; position: relative; z-index: 2; display: none;
+  }
+  .hint-box.visible { display: block; animation: hintIn 0.25s ease both; }
+
+  .next-btn {
+    background: #FFD93D; color: #1a1a2e; border: none;
+    border-radius: 50px; padding: 16px 48px;
+    font-family: 'Permanent Marker', cursive; font-size: 1.3rem;
+    cursor: pointer; box-shadow: 0 6px 24px rgba(255,217,61,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .next-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(255,217,61,0.5); }
+  .next-btn:active { transform: scale(0.96); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <!-- HOME -->
+  <div id="home" class="screen active">
+    <div class="home-title">🎨 Art Class Games</div>
+    <div class="home-sub">Pick a game to start!</div>
+    <div class="game-buttons">
+      <button class="game-btn g1" onclick="showScreen('game1')">
+        <span class="game-btn-emoji">✏️</span>
+        <span class="game-btn-title">Blind Drawing</span>
+        <span class="game-btn-desc">Describe the icon using shapes — the drawer has their eyes closed!</span>
+      </button>
+      <button class="game-btn g2" onclick="showScreen('game2')">
+        <span class="game-btn-emoji">🖍️</span>
+        <span class="game-btn-title">Pictionary</span>
+        <span class="game-btn-desc">Draw the word — no talking, no letters!</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- GAME 1 -->
+  <div id="game1" class="screen">
+    <button class="back-btn" onclick="showScreen('home')">← Back</button>
+    <div class="game-label">✏️ Blind Drawing</div>
+    <div class="filter-row" id="g1-filters">
+      <button class="filter-chip active" data-filter="all"    onclick="setFilter(1,'all')">All</button>
+      <button class="filter-chip"        data-filter="easy"   onclick="setFilter(1,'easy')">Easy</button>
+      <button class="filter-chip"        data-filter="medium" onclick="setFilter(1,'medium')">Medium</button>
+      <button class="filter-chip"        data-filter="hard"   onclick="setFilter(1,'hard')">Hard</button>
+    </div>
+    <div class="card-wrap" id="g1-card-wrap"></div>
+    <button class="next-btn" id="g1-next-btn" onclick="drawCard(1)">Draw an icon! 🎲</button>
+  </div>
+
+  <!-- GAME 2 -->
+  <div id="game2" class="screen">
+    <button class="back-btn" onclick="showScreen('home')">← Back</button>
+    <div class="game-label">🖍️ Pictionary</div>
+    <div class="filter-row" id="g2-filters">
+      <button class="filter-chip active" data-filter="all"     onclick="setFilter(2,'all')">All</button>
+      <button class="filter-chip"        data-filter="emotion" onclick="setFilter(2,'emotion')">😤 Emotions</button>
+      <button class="filter-chip"        data-filter="action"  onclick="setFilter(2,'action')">🏃 Actions</button>
+    </div>
+    <div class="card-wrap" id="g2-card-wrap"></div>
+    <button class="next-btn" id="g2-next-btn" onclick="drawCard(2)">Draw a word! 🎲</button>
+  </div>
+</div>
+
+<script>
+const GAME1 = [
+  { emoji:"🔍", name:"Magnifying Glass", hint:"Circle → diagonal line from the bottom-right corner", difficulty:"medium" },
+  { emoji:"🏠", name:"House",            hint:"Square → triangle on top → small rectangle at centre bottom (door)", difficulty:"easy" },
+  { emoji:"▶️", name:"Play Button",      hint:"Rounded square → triangle pointing right, centred inside", difficulty:"easy" },
+  { emoji:"🔋", name:"Battery",          hint:"Tall rectangle → tiny rectangle on top → 3 vertical lines inside", difficulty:"easy" },
+  { emoji:"📍", name:"Location Pin",     hint:"Teardrop shape (circle top, point bottom) → small circle inside", difficulty:"medium" },
+  { emoji:"❤️", name:"Heart",            hint:"Two circles side by side → two diagonal lines meeting at a point below", difficulty:"medium" },
+  { emoji:"☁️", name:"Cloud",            hint:"Three overlapping circles along the top → flat straight line at the bottom", difficulty:"medium" },
+  { emoji:"📶", name:"WiFi Symbol",      hint:"Dot at the bottom → 3 arcs above it, each one bigger, like a fan", difficulty:"medium" },
+  { emoji:"🔔", name:"Bell",             hint:"Dome shape (semicircle) → rectangle below → small circle at the very bottom centre", difficulty:"medium" },
+  { emoji:"💡", name:"Light Bulb",       hint:"Circle on top → two short horizontal parallel lines below → small rectangle at the bottom", difficulty:"medium" },
+  { emoji:"🔒", name:"Padlock",          hint:"Square at the bottom → semicircle arch on top like a handle", difficulty:"medium" },
+  { emoji:"✉️", name:"Envelope",         hint:"Rectangle → two diagonal lines from the top corners meeting in the middle (a V shape)", difficulty:"easy" },
+  { emoji:"⭐", name:"Star",             hint:"5 triangles pointing outward from a central pentagon", difficulty:"easy" },
+  { emoji:"🍕", name:"Pizza Slice",      hint:"Large triangle → curved line at the top (the crust) → 2–3 small circles inside", difficulty:"easy" },
+  { emoji:"☂️", name:"Umbrella",         hint:"Large semicircle on top → vertical line going down → small curl/hook at the bottom", difficulty:"hard" },
+  { emoji:"🎵", name:"Music Note",       hint:"Small filled oval → vertical line going up from the right side → horizontal line at the top", difficulty:"medium" },
+  { emoji:"🏔️", name:"Mountain",        hint:"Two large triangles overlapping at different heights → jagged white line near the top of the bigger one", difficulty:"easy" },
+  { emoji:"📷", name:"Camera",           hint:"Rectangle with rounded corners → small bump on top centre → circle in the middle → smaller circle inside that", difficulty:"hard" },
+];
+
+const GAME2 = [
+  { word:"Disgust",              category:"emotion" },
+  { word:"Nervousness",          category:"emotion" },
+  { word:"Relief",               category:"emotion" },
+  { word:"Disappointment",       category:"emotion" },
+  { word:"Impatience",           category:"emotion" },
+  { word:"Shock",                category:"emotion" },
+  { word:"Shyness",              category:"emotion" },
+  { word:"Frustration",          category:"emotion" },
+  { word:"Sadness",              category:"emotion" },
+  { word:"Guilt",                category:"emotion" },
+  { word:"Hope",                 category:"emotion" },
+  { word:"Envy",                 category:"emotion" },
+  { word:"Sneaking",             category:"action" },
+  { word:"Fainting",             category:"action" },
+  { word:"Spying",               category:"action" },
+  { word:"Showing off",          category:"action" },
+  { word:"Panicking",            category:"action" },
+  { word:"Gossiping",            category:"action" },
+  { word:"Posing for a photo",   category:"action" },
+  { word:"Complaining",          category:"action" },
+  { word:"Rushing",              category:"action" },
+  { word:"Ignoring someone",     category:"action" },
+  { word:"Forgetting something", category:"action" },
+  { word:"Getting told off",     category:"action" },
+  { word:"Giving up",            category:"action" },
+  { word:"Crying",               category:"action" },
+  { word:"Stretching",           category:"action" },
+  { word:"Lying",                category:"action" },
+];
+
+const state = { g1Filter:"all", g1Last:null, g2Filter:"all", g2Last:null };
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'home') {
+    document.getElementById('g1-card-wrap').innerHTML = '';
+    document.getElementById('g2-card-wrap').innerHTML = '';
+    document.getElementById('g1-next-btn').textContent = 'Draw an icon! 🎲';
+    document.getElementById('g2-next-btn').textContent = 'Draw a word! 🎲';
+    state.g1Last = null;
+    state.g2Last = null;
+  }
+}
+
+function setFilter(game, value) {
+  state['g' + game + 'Filter'] = value;
+  document.getElementById('g' + game + '-filters').querySelectorAll('.filter-chip').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === value);
+  });
+  document.getElementById('g' + game + '-card-wrap').innerHTML = '';
+  document.getElementById('g' + game + '-next-btn').textContent = game === 1 ? 'Draw an icon! 🎲' : 'Draw a word! 🎲';
+  state['g' + game + 'Last'] = null;
+}
+
+function pickRandom(arr, exclude) {
+  const pool = arr.length > 1 ? arr.filter(x => x !== exclude) : arr;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function drawCard(game) {
+  if (game === 1) {
+    const pool = state.g1Filter === 'all' ? GAME1 : GAME1.filter(c => c.difficulty === state.g1Filter);
+    const card = pickRandom(pool, state.g1Last);
+    state.g1Last = card;
+    const diffClass = { easy:'diff-easy', medium:'diff-medium', hard:'diff-hard' }[card.difficulty];
+    const diffLabel = card.difficulty.charAt(0).toUpperCase() + card.difficulty.slice(1);
+    document.getElementById('g1-card-wrap').innerHTML = `
+      <div class="card g1">
+        <span class="card-emoji">${card.emoji}</span>
+        <div class="card-name">${card.name}</div>
+        <span class="card-diff ${diffClass}">${diffLabel}</span>
+        <button class="hint-toggle" onclick="toggleHint(this)">Show hint 💡</button>
+        <div class="hint-box">${card.hint}</div>
+      </div>`;
+    document.getElementById('g1-next-btn').textContent = 'Next icon 🔀';
+  } else {
+    const pool = state.g2Filter === 'all' ? GAME2 : GAME2.filter(c => c.category === state.g2Filter);
+    const card = pickRandom(pool, state.g2Last);
+    state.g2Last = card;
+    const catLabel = card.category === 'emotion' ? '😤 Emotion' : '🏃 Action';
+    document.getElementById('g2-card-wrap').innerHTML = `
+      <div class="card g2-${card.category}">
+        <div class="card-category">${catLabel}</div>
+        <div class="card-name">${card.word}</div>
+      </div>`;
+    document.getElementById('g2-next-btn').textContent = 'Next word 🔀';
+  }
+}
+
+function toggleHint(btn) {
+  const hintBox = btn.nextElementSibling;
+  const visible = hintBox.classList.toggle('visible');
+  btn.textContent = visible ? 'Hide hint 🙈' : 'Show hint 💡';
+}
+</script>
+</body>
+</html>

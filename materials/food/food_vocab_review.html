@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food & Silverware — Quick Review</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(180deg, #fef7f7 0%, #fff 200px);
+    color: #222;
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 24px; }
+  h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    color: #b22222;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+  .subtitle { color: #777; font-size: 16px; }
+
+  .toolbar {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin: 24px 0 32px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    background: white;
+    border: 2px solid #b22222;
+    color: #b22222;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .btn:hover { background: #fef0f0; }
+  .btn.active { background: #b22222; color: white; }
+
+  h2 {
+    color: #b22222;
+    font-size: clamp(22px, 3vw, 30px);
+    margin: 36px 0 8px;
+    padding-bottom: 8px;
+    border-bottom: 3px solid #b22222;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  h3 {
+    color: #555;
+    font-size: 18px;
+    margin: 24px 0 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid #eee;
+    border-radius: 16px;
+    padding: 18px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.18s;
+    position: relative;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    user-select: none;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(178,34,34,0.12);
+    border-color: #ffd0d0;
+  }
+  .card:active { transform: translateY(-1px); }
+
+  .emoji { font-size: 48px; line-height: 1; margin-bottom: 8px; display: block; }
+  .emoji svg { width: 1em; height: 1em; display: inline-block; vertical-align: middle; }
+  .word {
+    font-size: 22px;
+    font-weight: 700;
+    color: #222;
+    margin-bottom: 6px;
+    min-height: 28px;
+  }
+  .word.hidden::before {
+    content: "❓";
+    font-size: 22px;
+  }
+  .word.hidden > span { visibility: hidden; }
+
+  .badge {
+    display: inline-block;
+    background: #f0f0f0;
+    color: #888;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .note {
+    font-size: 12px;
+    color: #b22222;
+    font-style: italic;
+    margin-top: 6px;
+    min-height: 16px;
+  }
+  .sound-icon {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    font-size: 14px;
+    opacity: 0.4;
+  }
+  .card.speaking { background: #fff5f5; border-color: #b22222; }
+
+  /* Useful chunks */
+  .chunks {
+    background: white;
+    border-radius: 16px;
+    padding: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    margin-top: 12px;
+  }
+  .chunk-row {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 16px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #f5f5f5;
+    align-items: center;
+  }
+  .chunk-row:last-child { border-bottom: none; }
+  .chunk-pattern {
+    font-weight: 700;
+    color: #b22222;
+    font-size: 18px;
+  }
+  .chunk-examples { color: #666; font-style: italic; }
+
+  /* Going to box */
+  .going-to-box {
+    background: #fffbe6;
+    border: 1px solid #f5e0a3;
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 32px;
+  }
+  .going-to-box h2 {
+    border: none;
+    padding: 0;
+    margin: 0 0 16px;
+    color: #b22222;
+  }
+  .going-to-box p {
+    font-size: 17px;
+    margin-bottom: 8px;
+  }
+  .going-to-box .going-to {
+    color: #b22222;
+    font-weight: 700;
+  }
+  .going-to-box .tip {
+    margin-top: 14px;
+    color: #777;
+    font-size: 15px;
+    font-style: italic;
+  }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    .chunk-row {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+    .emoji { font-size: 40px; }
+    .word { font-size: 18px; }
+  }
+
+  /* Projection mode - larger sizes when toggled */
+  body.big .word { font-size: 28px; }
+  body.big .emoji { font-size: 64px; }
+  body.big .note { font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>🍴 Food & Silverware</h1>
+    <p class="subtitle">Quick review · Click any card to hear the word</p>
+  </header>
+
+  <div class="toolbar">
+    <button class="btn" id="toggleHide">👁️ Hide words</button>
+    <button class="btn" id="toggleBig">🔍 Bigger text</button>
+  </div>
+
+  <h2>🍽️ Food</h2>
+
+  <h3>Meat & Seafood</h3>
+  <div class="grid" id="meat"></div>
+
+  <h3>Breakfast & Bread</h3>
+  <div class="grid" id="bread"></div>
+
+  <h3>Other Foods</h3>
+  <div class="grid" id="other"></div>
+
+  <h2>🥄 Silverware</h2>
+
+  <h3>For Food</h3>
+  <div class="grid" id="silverFood"></div>
+
+  <h3>For Drinks</h3>
+  <div class="grid" id="silverDrink"></div>
+
+  <h3>Cutlery</h3>
+  <div class="grid" id="cutlery"></div>
+
+  <h2>🧊 Useful chunks</h2>
+  <div class="chunks">
+    <div class="chunk-row"><div class="chunk-pattern">a glass of…</div><div class="chunk-examples">water, milk, juice, fizzy drinks</div></div>
+    <div class="chunk-row"><div class="chunk-pattern">a cup of…</div><div class="chunk-examples">tea, coffee, hot chocolate</div></div>
+    <div class="chunk-row"><div class="chunk-pattern">a bowl of…</div><div class="chunk-examples">cereal, soup, ice cream, mushrooms</div></div>
+    <div class="chunk-row"><div class="chunk-pattern">a plate of…</div><div class="chunk-examples">pasta, sausages, shrimp, steak</div></div>
+    <div class="chunk-row"><div class="chunk-pattern">a piece of…</div><div class="chunk-examples">toast, cake, cheese</div></div>
+    <div class="chunk-row"><div class="chunk-pattern">a slice of…</div><div class="chunk-examples">melon, toast, beef</div></div>
+  </div>
+
+  <div class="going-to-box">
+    <h2>💡 "Going to" reminder</h2>
+    <p>I'm <span class="going-to">going to</span> eat shrimp. &nbsp;&nbsp; She's <span class="going-to">going to</span> make ice cream.</p>
+    <p>We're <span class="going-to">going to</span> need bowls. &nbsp;&nbsp; They're <span class="going-to">going to</span> serve toast.</p>
+    <p class="tip">Use <strong>going to</strong> for plans and predictions: "What are you going to cook tomorrow?"</p>
+  </div>
+
+</div>
+
+<script>
+  const vocab = {
+    meat: [
+      { word: "beef", emoji: "🥩", type: "U" },
+      { word: "pork", emoji: "🐖", type: "U" },
+      { word: "lamb", emoji: "🐑", type: "U", note: "silent 'b'" },
+      { word: "sausages", emoji: "🌭", type: "C" },
+      { word: "steaks", emoji: "🥩", type: "C", note: "rhymes with 'cake'" },
+      { word: "shrimp", emoji: "🍤", type: "U/C", note: "the 'sh' sound" },
+    ],
+    bread: [
+      { word: "cereal", emoji: "🥣", type: "U" },
+      { word: "toast", emoji: "🍞", type: "U", note: "'a piece of toast'" },
+    ],
+    other: [
+      { word: "mushrooms", emoji: "🍄", type: "C" },
+      { word: "melons", emoji: "🍈", type: "C" },
+      { word: "ice cream", emoji: "🍨", type: "U/C" },
+      { word: "oil", svg: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="4" width="8" height="4" rx="0.5" fill="#1a2e12"/><rect x="21" y="8" width="6" height="6" fill="#3a6b29"/><path d="M 21 14 L 15 18 L 15 42 Q 15 44 17 44 L 31 44 Q 33 44 33 42 L 33 18 L 27 14 Z" fill="#3a6b29"/><path d="M 16 26 L 32 26 L 32 42 Q 32 43 31 43 L 17 43 Q 16 43 16 42 Z" fill="#e8b94a"/><rect x="17" y="28" width="14" height="11" fill="#fdfaf0" stroke="#a8a8a8" stroke-width="0.3"/><ellipse cx="24" cy="33.5" rx="2.2" ry="1.8" fill="#4a6328"/><ellipse cx="23.4" cy="33" rx="0.6" ry="0.4" fill="#8aa055" opacity="0.7"/><line x1="19" y1="36.5" x2="29" y2="36.5" stroke="#888" stroke-width="0.3"/><rect x="16.5" y="20" width="1.5" height="20" fill="white" opacity="0.35" rx="0.5"/></svg>`, type: "U" },
+      { word: "sauce", emoji: "🥫", type: "U", note: "pronounced 'soss'" },
+      { word: "fizzy drinks", emoji: "🥤", type: "C" },
+    ],
+    silverFood: [
+      { word: "plates", emoji: "🍽️", type: "C" },
+      { word: "bowls", emoji: "🥣", type: "C", note: "rhymes with 'holes'" },
+      { word: "serviettes", svg: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><rect x="7" y="15" width="34" height="22" rx="1" fill="#e8e8e8"/><rect x="6" y="13" width="34" height="22" rx="1" fill="#fff" stroke="#c8c8c8" stroke-width="0.6"/><line x1="6" y1="19" x2="40" y2="19" stroke="#dadada" stroke-width="0.5"/><line x1="9" y1="23" x2="37" y2="23" stroke="#b22222" stroke-width="1.5"/><line x1="9" y1="27" x2="37" y2="27" stroke="#b22222" stroke-width="1.5"/><line x1="9" y1="31" x2="37" y2="31" stroke="#b22222" stroke-width="1.5"/></svg>`, type: "C", note: "'ser-vee-ETS'" },
+    ],
+    silverDrink: [
+      { word: "cups", emoji: "☕", type: "C" },
+      { word: "glasses", emoji: "🥛", type: "C" },
+    ],
+    cutlery: [
+      { word: "knives", emoji: "🔪", type: "C", note: "silent 'k' — 'nyvz'" },
+      { word: "spoons", emoji: "🥄", type: "C" },
+      { word: "forks", emoji: "🍴", type: "C" },
+    ]
+  };
+
+  function makeCard(item) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.word = item.word;
+    card.innerHTML = `
+      <span class="sound-icon">🔊</span>
+      <span class="emoji">${item.svg || item.emoji}</span>
+      <div class="badge">${item.type}</div>
+      <div class="word"><span>${item.word}</span></div>
+      <div class="note">${item.note || ''}</div>
+    `;
+    card.addEventListener('click', () => speak(item.word, card));
+    return card;
+  }
+
+  for (const [groupId, items] of Object.entries(vocab)) {
+    const grid = document.getElementById(groupId);
+    items.forEach(item => grid.appendChild(makeCard(item)));
+  }
+
+  // Pronunciation via the browser's built-in speech synthesis
+  let voices = [];
+  function loadVoices() {
+    voices = speechSynthesis.getVoices();
+  }
+  loadVoices();
+  if (speechSynthesis.onvoiceschanged !== undefined) {
+    speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  function speak(text, cardEl) {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-GB';
+    u.rate = 0.85;
+    // Try to pick a British or US English voice
+    const englishVoice = voices.find(v => v.lang === 'en-GB') || voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang && v.lang.startsWith('en'));
+    if (englishVoice) u.voice = englishVoice;
+
+    if (cardEl) {
+      cardEl.classList.add('speaking');
+      u.onend = () => cardEl.classList.remove('speaking');
+      u.onerror = () => cardEl.classList.remove('speaking');
+    }
+    speechSynthesis.speak(u);
+  }
+
+  // Toggle: hide words for guessing
+  const hideBtn = document.getElementById('toggleHide');
+  hideBtn.addEventListener('click', () => {
+    const hidden = hideBtn.classList.toggle('active');
+    document.querySelectorAll('.word').forEach(w => {
+      w.classList.toggle('hidden', hidden);
+    });
+    hideBtn.textContent = hidden ? '👁️ Show words' : '👁️ Hide words';
+  });
+
+  // Toggle: bigger text for projection
+  const bigBtn = document.getElementById('toggleBig');
+  bigBtn.addEventListener('click', () => {
+    document.body.classList.toggle('big');
+    bigBtn.classList.toggle('active');
+  });
+</script>
+</body>
+</html>

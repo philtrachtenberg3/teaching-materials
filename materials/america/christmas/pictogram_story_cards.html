@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pictogram Story Cards</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #FFD93D;
+    --coral: #FF6B6B;
+    --blue: #4ECDC4;
+    --purple: #A29BFE;
+    --green: #55EFC4;
+    --orange: #FFA552;
+    --pink: #FD79A8;
+    --dark: #2D3436;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #f0f0f0;
+    padding: 20px;
+  }
+
+  /* COVER PAGE */
+  .cover-page {
+    max-width: 794px;
+    margin: 0 auto 30px;
+    background: white;
+    border-radius: 16px;
+    padding: 36px 40px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+  .cover-page h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.6rem;
+    color: var(--coral);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .cover-page h1 span { color: var(--blue); }
+  .cover-page .subtitle {
+    font-size: 0.85rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #aaa;
+    margin-bottom: 20px;
+  }
+  .cover-page .how-to {
+    background: var(--yellow);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+  }
+  .cover-page .how-to h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: #7a5500;
+    margin-bottom: 8px;
+  }
+  .cover-page .how-to ol {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .cover-page .how-to li {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #5a3e00;
+    line-height: 1.4;
+  }
+  .cover-page .categories {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .cat-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .cat-badge.funny { background: #fff3cd; color: #a06000; border: 2px solid var(--yellow); }
+  .cat-badge.spooky { background: #f0eaff; color: #5b3fa0; border: 2px solid var(--purple); }
+  .cat-badge.movies { background: #ffe8e8; color: #b00020; border: 2px solid var(--coral); }
+  .cat-badge.classic { background: #e0faf7; color: #007a70; border: 2px solid var(--blue); }
+
+  /* CARD PAGES */
+  .card-page {
+    max-width: 794px;
+    margin: 0 auto 20px;
+    background: white;
+    border-radius: 16px;
+    padding: 28px 30px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+
+  .page-label {
+    font-size: 0.72rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #bbb;
+    margin-bottom: 14px;
+    text-align: right;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .card {
+    border: 1.5px dashed #ccc;
+    padding: 14px 16px;
+    position: relative;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Accent strip on left */
+  .card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 8px; bottom: 8px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+  }
+  .card.funny::before { background: var(--yellow); }
+  .card.spooky::before { background: var(--purple); }
+  .card.movies::before { background: var(--coral); }
+  .card.classic::before { background: var(--blue); }
+  .card.challenge::before { background: var(--orange); }
+
+  .card-tag {
+    font-size: 0.65rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+    padding-left: 10px;
+  }
+  .card.funny .card-tag { color: #c88000; }
+  .card.spooky .card-tag { color: #6c4bc7; }
+  .card.movies .card-tag { color: #c0001a; }
+  .card.classic .card-tag { color: #007a70; }
+  .card.challenge .card-tag { color: #c05000; }
+
+  .card-emoji {
+    font-size: 1.3rem;
+    margin-bottom: 4px;
+    padding-left: 10px;
+  }
+
+  .card-story {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--dark);
+    line-height: 1.55;
+    padding-left: 10px;
+    flex: 1;
+  }
+
+  .card-story em {
+    font-style: normal;
+    font-weight: 900;
+    color: #888;
+    font-size: 0.78rem;
+  }
+
+  .card-num {
+    position: absolute;
+    bottom: 8px;
+    right: 10px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.75rem;
+    color: #ddd;
+  }
+
+  /* scissors hint */
+  .scissors-hint {
+    text-align: center;
+    font-size: 0.75rem;
+    color: #bbb;
+    font-weight: 700;
+    margin-top: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  @media print {
+    body { background: white; padding: 0; }
+    .cover-page, .card-page {
+      box-shadow: none;
+      border-radius: 0;
+      max-width: 100%;
+      margin: 0;
+      page-break-after: always;
+    }
+    .card-page:last-child { page-break-after: auto; }
+    @page { size: A4; margin: 10mm; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER / INSTRUCTIONS PAGE -->
+<div class="cover-page">
+  <h1>📖 Pictogram <span>Story Cards</span></h1>
+  <p class="subtitle">Art &amp; English · Draw &amp; Guess Activity</p>
+
+  <div class="how-to">
+    <h2>🎯 How to Play</h2>
+    <ol>
+      <li>Pick a card — don't show it to your team!</li>
+      <li>Read the story. Plan your pictograms. You have <strong>2 minutes to draw</strong>.</li>
+      <li>Draw the story as a sequence of pictograms — <strong>no letters, no words!</strong></li>
+      <li>Your team or partner has to <strong>guess the story in English.</strong></li>
+      <li>Swap and play again with a new card!</li>
+    </ol>
+  </div>
+
+  <div class="categories">
+    <div class="cat-badge funny">😂 Funny</div>
+    <div class="cat-badge spooky">👻 Spooky</div>
+    <div class="cat-badge movies">🎬 Movie-Inspired</div>
+    <div class="cat-badge classic">📖 Classic Story</div>
+  </div>
+</div>
+
+<!-- PAGE 1 OF CARDS -->
+<div class="card-page">
+  <div class="page-label">✂️ Cut along the dashed lines</div>
+  <div class="cards-grid">
+
+    <div class="card funny">
+      <div class="card-tag">😂 Funny</div>
+      <div class="card-emoji">🍕</div>
+      <div class="card-story">
+        A boy makes a pizza. The pizza runs away. The boy chases it down the street. A dog eats it.
+      </div>
+      <div class="card-num">1</div>
+    </div>
+
+    <div class="card funny">
+      <div class="card-tag">😂 Funny</div>
+      <div class="card-emoji">🤖</div>
+      <div class="card-story">
+        A robot falls in love with a toaster. They get married. The toaster burns the bread. The robot cries.
+      </div>
+      <div class="card-num">2</div>
+    </div>
+
+    <div class="card funny">
+      <div class="card-tag">😂 Funny</div>
+      <div class="card-emoji">🐱</div>
+      <div class="card-story">
+        A cat steals a fish from the kitchen. A dog sees it. The cat runs away. The dog eats the fish instead.
+      </div>
+      <div class="card-num">3</div>
+    </div>
+
+    <div class="card funny">
+      <div class="card-tag">😂 Funny</div>
+      <div class="card-emoji">🐔</div>
+      <div class="card-story">
+        A chicken goes to school. The teacher is very scared. The chicken sits down and reads a book. Everyone claps.
+      </div>
+      <div class="card-num">4</div>
+    </div>
+
+    <div class="card funny">
+      <div class="card-tag">😂 Funny</div>
+      <div class="card-emoji">🐶</div>
+      <div class="card-story">
+        A dog gets in a car. The dog drives to a shop. The dog buys a bone. The dog drives home happy.
+      </div>
+      <div class="card-num">5</div>
+    </div>
+
+    <div class="card funny">
+      <div class="card-tag">😂 Funny</div>
+      <div class="card-emoji">👩‍🏫</div>
+      <div class="card-story">
+        A teacher turns into a monster. All the students run away. One student gives the monster a coffee. The teacher comes back.
+      </div>
+      <div class="card-num">6</div>
+    </div>
+
+  </div>
+  <div class="scissors-hint">✂️ &nbsp; Print on A4 · File → Print to use in class &nbsp; ✂️</div>
+</div>
+
+<!-- PAGE 2 OF CARDS -->
+<div class="card-page">
+  <div class="page-label">✂️ Cut along the dashed lines</div>
+  <div class="cards-grid">
+
+    <div class="card spooky">
+      <div class="card-tag">👻 Spooky</div>
+      <div class="card-emoji">🛏️</div>
+      <div class="card-story">
+        A boy hears a noise at night. He looks under the bed. A monster is there — but it is crying. The boy makes the monster a sandwich.
+      </div>
+      <div class="card-num">7</div>
+    </div>
+
+    <div class="card spooky">
+      <div class="card-tag">👻 Spooky</div>
+      <div class="card-emoji">🌲</div>
+      <div class="card-story">
+        A girl walks into a forest. She finds a door in a tree. She opens it. There is another school inside.
+      </div>
+      <div class="card-num">8</div>
+    </div>
+
+    <div class="card spooky">
+      <div class="card-tag">👻 Spooky</div>
+      <div class="card-emoji">🪞</div>
+      <div class="card-story">
+        A boy looks in the mirror. His reflection waves at him. The reflection walks out of the mirror. They go to school together.
+      </div>
+      <div class="card-num">9</div>
+    </div>
+
+    <div class="card spooky">
+      <div class="card-tag">👻 Spooky</div>
+      <div class="card-emoji">👹</div>
+      <div class="card-story">
+        A monster is very scary. Everyone runs away. The monster is lonely and sad. A small girl says hello. They become best friends.
+      </div>
+      <div class="card-num">10</div>
+    </div>
+
+    <div class="card spooky">
+      <div class="card-tag">👻 Spooky</div>
+      <div class="card-emoji">🧟</div>
+      <div class="card-story">
+        A zombie walks into a café. He orders a coffee. He sits down. He reads a newspaper. Nobody notices.
+      </div>
+      <div class="card-num">11</div>
+    </div>
+
+    <div class="card spooky">
+      <div class="card-tag">👻 Spooky</div>
+      <div class="card-emoji">🏚️</div>
+      <div class="card-story">
+        Three friends enter an old house. The door closes behind them. The lights go off. A cat jumps out. They all scream and run.
+      </div>
+      <div class="card-num">12</div>
+    </div>
+
+  </div>
+  <div class="scissors-hint">✂️ &nbsp; Print on A4 · File → Print to use in class &nbsp; ✂️</div>
+</div>
+
+<!-- PAGE 3 OF CARDS -->
+<div class="card-page">
+  <div class="page-label">✂️ Cut along the dashed lines</div>
+  <div class="cards-grid">
+
+    <div class="card movies">
+      <div class="card-tag">🎬 Movie-Inspired</div>
+      <div class="card-emoji">❄️ <em>Frozen</em></div>
+      <div class="card-story">
+        A girl has ice powers. She freezes everything by accident. She runs away to the mountains. Her sister finds her and hugs her. Everything melts.
+      </div>
+      <div class="card-num">13</div>
+    </div>
+
+    <div class="card movies">
+      <div class="card-tag">🎬 Movie-Inspired</div>
+      <div class="card-emoji">🏠 <em>Home Alone</em></div>
+      <div class="card-story">
+        A boy is home alone. Two robbers arrive at night. The boy sets traps everywhere. The robbers fall and get hurt. They run away crying.
+      </div>
+      <div class="card-num">14</div>
+    </div>
+
+    <div class="card movies">
+      <div class="card-tag">🎬 Movie-Inspired</div>
+      <div class="card-emoji">🦕 <em>Jurassic Park</em></div>
+      <div class="card-story">
+        Scientists make a dinosaur in a lab. The dinosaur escapes. Everyone runs away screaming. The dinosaur finds a pizza shop. It sits down and eats.
+      </div>
+      <div class="card-num">15</div>
+    </div>
+
+    <div class="card movies">
+      <div class="card-tag">🎬 Movie-Inspired</div>
+      <div class="card-emoji">🧇 <em>Stranger Things</em></div>
+      <div class="card-story">
+        A girl has superpowers. A monster comes out of a portal. She closes the portal with her mind. Everyone cheers. They all go for waffles.
+      </div>
+      <div class="card-num">16</div>
+    </div>
+
+    <div class="card movies">
+      <div class="card-tag">🎬 Movie-Inspired</div>
+      <div class="card-emoji">🧅 <em>Shrek</em></div>
+      <div class="card-story">
+        An ogre lives alone in a swamp. A princess arrives at his door. The ogre is angry. They argue. They become best friends.
+      </div>
+      <div class="card-num">17</div>
+    </div>
+
+    <div class="card movies">
+      <div class="card-tag">🎬 Movie-Inspired</div>
+      <div class="card-emoji">💛 <em>Minions</em></div>
+      <div class="card-story">
+        Three small yellow creatures try to bake a birthday cake. They blow up the kitchen. The cake is a disaster. They eat it anyway and are happy.
+      </div>
+      <div class="card-num">18</div>
+    </div>
+
+  </div>
+  <div class="scissors-hint">✂️ &nbsp; Print on A4 · File → Print to use in class &nbsp; ✂️</div>
+</div>
+
+<!-- PAGE 4 OF CARDS -->
+<div class="card-page">
+  <div class="page-label">✂️ Cut along the dashed lines</div>
+  <div class="cards-grid">
+
+    <div class="card classic">
+      <div class="card-tag">📖 Classic Story</div>
+      <div class="card-emoji">🐶</div>
+      <div class="card-story">
+        A dog is lost in the city. It walks for a long time. It smells something. It follows the smell home. Its family hugs it.
+      </div>
+      <div class="card-num">19</div>
+    </div>
+
+    <div class="card classic">
+      <div class="card-tag">📖 Classic Story</div>
+      <div class="card-emoji">📱</div>
+      <div class="card-story">
+        A girl loses her phone at school. She looks everywhere. She is very sad. A boy finds it under a chair. She is very happy.
+      </div>
+      <div class="card-num">20</div>
+    </div>
+
+    <div class="card classic">
+      <div class="card-tag">📖 Classic Story</div>
+      <div class="card-emoji">⏰</div>
+      <div class="card-story">
+        A student wakes up late. He runs to school. He falls in a puddle. He arrives at school. The teacher is also late. He laughs.
+      </div>
+      <div class="card-num">21</div>
+    </div>
+
+    <div class="card classic">
+      <div class="card-tag">📖 Classic Story</div>
+      <div class="card-emoji">⚽</div>
+      <div class="card-story">
+        A boy plays football. His team is losing. He scores a goal at the last second. His team wins. Everyone celebrates.
+      </div>
+      <div class="card-num">22</div>
+    </div>
+
+    <div class="card classic">
+      <div class="card-tag">📖 Classic Story</div>
+      <div class="card-emoji">🤥</div>
+      <div class="card-story">
+        A boy lies to his mum. He says he did his homework. She checks his bag. His notebook is empty. He feels very guilty.
+      </div>
+      <div class="card-num">23</div>
+    </div>
+
+    <div class="card classic">
+      <div class="card-tag">📖 Classic Story</div>
+      <div class="card-emoji">👴</div>
+      <div class="card-story">
+        A girl sees an old man drop his shopping. She helps him pick it up. He smiles and gives her a sweet. She walks home happy.
+      </div>
+      <div class="card-num">24</div>
+    </div>
+
+  </div>
+  <div class="scissors-hint">✂️ &nbsp; Print on A4 · File → Print to use in class &nbsp; ✂️</div>
+</div>
+
+<!-- PAGE 5: CHALLENGE CARDS -->
+<div class="card-page">
+  <div class="page-label">⭐ Challenge Cards — for fast finishers</div>
+  <div class="cards-grid">
+
+    <div class="card challenge">
+      <div class="card-tag">⭐ Challenge</div>
+      <div class="card-emoji">🏆</div>
+      <div class="card-story">
+        A student studies very hard every night. The exam arrives. She is nervous. She finishes first. She gets the highest mark in the class.
+      </div>
+      <div class="card-num">25</div>
+    </div>
+
+    <div class="card challenge">
+      <div class="card-tag">⭐ Challenge</div>
+      <div class="card-emoji">🚀</div>
+      <div class="card-story">
+        A boy builds a rocket in his garden. His mum is angry. He launches it anyway. It lands on the moon. He finds a cheese sandwich there.
+      </div>
+      <div class="card-num">26</div>
+    </div>
+
+    <div class="card challenge">
+      <div class="card-tag">⭐ Challenge</div>
+      <div class="card-emoji">🧙</div>
+      <div class="card-story">
+        A wizard loses his wand. He looks everywhere. A squirrel has it. The squirrel will not give it back. The wizard gives the squirrel a nut. He gets his wand.
+      </div>
+      <div class="card-num">27</div>
+    </div>
+
+    <div class="card challenge">
+      <div class="card-tag">⭐ Challenge</div>
+      <div class="card-emoji">🏖️</div>
+      <div class="card-story">
+        A family goes to the beach. Dad falls asleep in the sun. He wakes up bright red. A seagull steals his sandwich. It is a terrible day.
+      </div>
+      <div class="card-num">28</div>
+    </div>
+
+    <div class="card challenge">
+      <div class="card-tag">⭐ Challenge</div>
+      <div class="card-emoji">🐉</div>
+      <div class="card-story">
+        A knight goes to fight a dragon. The dragon is reading a book. The knight sits down. The dragon makes tea. They become friends.
+      </div>
+      <div class="card-num">29</div>
+    </div>
+
+    <div class="card challenge">
+      <div class="card-tag">⭐ Challenge</div>
+      <div class="card-emoji">🎩</div>
+      <div class="card-story">
+        A magician does a trick. A rabbit comes out of the hat. Then another. Then ten more. The rabbits take over the stage. The magician runs away.
+      </div>
+      <div class="card-num">30</div>
+    </div>
+
+  </div>
+  <div class="scissors-hint">✂️ &nbsp; Print on A4 · File → Print to use in class &nbsp; ✂️</div>
+</div>
+
+</body>
+</html>

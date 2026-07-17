@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Past Simple — Positive & Negative</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #22c55e;
+    --green-light: #dcfce7;
+    --red: #ef4444;
+    --red-light: #fee2e2;
+    --blue: #3b82f6;
+    --blue-light: #dbeafe;
+    --yellow: #fbbf24;
+    --yellow-light: #fef9c3;
+    --purple: #a855f7;
+    --purple-light: #f3e8ff;
+    --bg: #faf9f7;
+    --card: #ffffff;
+    --border: #e5e7eb;
+    --text: #1f2937;
+    --muted: #6b7280;
+  }
+
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: #1e1b4b;
+    color: white;
+    text-align: center;
+    padding: 2rem 1rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 20px,
+      rgba(255,255,255,0.03) 20px,
+      rgba(255,255,255,0.03) 40px
+    );
+  }
+
+  header h1 {
+    font-family: 'Nunito', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    position: relative;
+  }
+
+  header p {
+    font-size: 1rem;
+    opacity: 0.7;
+    margin-top: 6px;
+    position: relative;
+  }
+
+  .badges {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+    position: relative;
+  }
+
+  .badge {
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'Nunito', sans-serif;
+  }
+
+  .badge-green { background: #22c55e; color: white; }
+  .badge-red { background: #ef4444; color: white; }
+
+  .instructions {
+    background: var(--yellow-light);
+    border-left: 4px solid var(--yellow);
+    border-radius: 0 12px 12px 0;
+    padding: 12px 18px;
+    margin: 1.5rem auto;
+    max-width: 900px;
+    font-size: 15px;
+    color: #92400e;
+    font-weight: 600;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 16px;
+    padding: 0 1.5rem 1.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: box-shadow 0.2s;
+  }
+
+  .card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .card-emoji {
+    font-size: 2.4rem;
+    min-width: 52px;
+    text-align: center;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 6px;
+    line-height: 1;
+  }
+
+  .card-meta { flex: 1; }
+
+  .card-num {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+  }
+
+  .card-prompt {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.5;
+    margin-top: 3px;
+  }
+
+  .card-hint {
+    font-size: 13px;
+    color: var(--purple);
+    font-weight: 700;
+    background: var(--purple-light);
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-family: 'Nunito', sans-serif;
+  }
+
+  .inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .input-group { display: flex; flex-direction: column; gap: 5px; }
+
+  .input-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-family: 'Nunito', sans-serif;
+  }
+
+  .label-pos { color: #16a34a; }
+  .label-neg { color: #dc2626; }
+
+  input[type="text"] {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 15px;
+    font-family: 'Nunito Sans', sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    width: 100%;
+    transition: border-color 0.2s, background 0.2s;
+    outline: none;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--blue);
+    background: var(--blue-light);
+  }
+
+  input[type="text"].correct {
+    border-color: var(--green);
+    background: var(--green-light);
+    color: #14532d;
+    font-weight: 600;
+  }
+
+  input[type="text"].wrong {
+    border-color: var(--red);
+    background: var(--red-light);
+    color: #7f1d1d;
+  }
+
+  .answer-reveal {
+    font-size: 12px;
+    color: #16a34a;
+    font-weight: 600;
+    display: none;
+    padding: 2px 6px;
+    background: var(--green-light);
+    border-radius: 6px;
+  }
+
+  .answer-reveal.show { display: block; }
+
+  .footer {
+    max-width: 900px;
+    margin: 0.5rem auto 2rem;
+    padding: 0 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    max-width: 600px;
+  }
+
+  button {
+    flex: 1;
+    padding: 14px;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+
+  button:active { transform: scale(0.97); }
+
+  .btn-check {
+    background: #1e1b4b;
+    color: white;
+  }
+
+  .btn-check:hover { opacity: 0.88; }
+
+  .btn-reset {
+    background: white;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+  }
+
+  .btn-reset:hover { background: var(--bg); }
+
+  .scoreboard {
+    display: none;
+    text-align: center;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 32px;
+    width: 100%;
+    max-width: 600px;
+  }
+
+  .score-big {
+    font-family: 'Nunito', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: #1e1b4b;
+    line-height: 1;
+  }
+
+  .score-label {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .score-message {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-top: 10px;
+  }
+
+  .example-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 1.5rem 1rem;
+  }
+
+  .example-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #1e1b4b;
+    font-family: 'Nunito', sans-serif;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .example-label::after {
+    content: '';
+    flex: 1;
+    height: 1.5px;
+    background: #c7d2fe;
+  }
+
+  .card.example {
+    background: #eef2ff;
+    border: 1.5px solid #a5b4fc;
+  }
+
+  .card.example .card-num { color: #4338ca; }
+
+  .filled-answer {
+    border: 1.5px solid #a5b4fc;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 15px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 600;
+    background: white;
+    color: #1e1b4b;
+    width: 100%;
+  }
+
+  .filled-answer.pos-filled { color: #14532d; background: var(--green-light); border-color: var(--green); }
+  .filled-answer.neg-filled { color: #7f1d1d; background: var(--red-light); border-color: var(--red); }
+
+  @media (max-width: 500px) {
+    .grid { grid-template-columns: 1fr; padding: 0 1rem 1rem; }
+    header h1 { font-size: 1.5rem; }
+    .inputs { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Past Simple ✏️</h1>
+  <p>Positive & Negative Forms</p>
+  <div class="badges">
+    <span class="badge badge-green">+ Positive</span>
+    <span class="badge badge-red">− Negative</span>
+  </div>
+</header>
+
+<p class="instructions">
+  📝 Write the <strong>positive (+)</strong> and <strong>negative (−)</strong> form of the verb in brackets. Then click <em>Check Answers</em>!
+</p>
+
+<div class="example-wrap">
+  <div class="example-label">Example &#11088;</div>
+  <div class="card example">
+    <div class="card-top">
+      <div class="card-emoji">&#127898;</div>
+      <div class="card-meta">
+        <div class="card-num">Look at this example</div>
+        <div class="card-prompt">He _____ to school on Monday.</div>
+      </div>
+    </div>
+    <span class="card-hint">verb: go</span>
+    <div class="inputs">
+      <div class="input-group">
+        <span class="input-label label-pos">&#9989; Positive (+)</span>
+        <div class="filled-answer pos-filled">went</div>
+      </div>
+      <div class="input-group">
+        <span class="input-label label-neg">&#10060; Negative (&minus;)</span>
+        <div class="filled-answer neg-filled">didn't go</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="footer">
+  <div class="btn-row">
+    <button class="btn-check" onclick="checkAnswers()">Check Answers ✓</button>
+    <button class="btn-reset" onclick="resetAll()">Try Again ↺</button>
+  </div>
+  <div class="scoreboard" id="scoreboard">
+    <div class="score-big" id="score-num">—</div>
+    <div class="score-label">correct answers</div>
+    <div class="score-message" id="score-msg"></div>
+  </div>
+</div>
+
+<script>
+const exercises = [
+  { emoji: "🍕", prompt: "She _____ pizza for dinner last night.", hint: "verb: eat",  pos: ["ate"],     neg: ["didn't eat","did not eat"] },
+  { emoji: "⚽", prompt: "They _____ football in the park yesterday.", hint: "verb: play", pos: ["played"],  neg: ["didn't play","did not play"] },
+  { emoji: "🎬", prompt: "I _____ a film last night.", hint: "verb: watch", pos: ["watched"], neg: ["didn't watch","did not watch"] },
+  { emoji: "📖", prompt: "We _____ a book before the test.", hint: "verb: read",  pos: ["read"],    neg: ["didn't read","did not read"] },
+  { emoji: "🏊", prompt: "She _____ in the sea last summer.", hint: "verb: swim",  pos: ["swam"],    neg: ["didn't swim","did not swim"] },
+  { emoji: "🎂", prompt: "They _____ a big cake at the party.", hint: "verb: have",  pos: ["had"],     neg: ["didn't have","did not have"] },
+  { emoji: "🚌", prompt: "He _____ the bus to school this morning.", hint: "verb: take",  pos: ["took"],    neg: ["didn't take","did not take"] },
+  { emoji: "🛒", prompt: "My mum _____ new shoes at the weekend.", hint: "verb: buy",   pos: ["bought"],  neg: ["didn't buy","did not buy"] },
+  { emoji: "🏆", prompt: "He _____ the best player on the team.", hint: "verb: become", pos: ["became"],  neg: ["didn't become","did not become"] },
+  { emoji: "🏃", prompt: "She _____ a fast runner before the injury.", hint: "verb: be",   pos: ["was"],     neg: ["wasn't","was not"] },
+];
+
+const grid = document.getElementById("grid");
+
+exercises.forEach((ex, i) => {
+  grid.innerHTML += `
+    <div class="card">
+      <div class="card-top">
+        <div class="card-emoji">${ex.emoji}</div>
+        <div class="card-meta">
+          <div class="card-num">Exercise ${i + 1}</div>
+          <div class="card-prompt">${ex.prompt}</div>
+        </div>
+      </div>
+      <span class="card-hint">${ex.hint}</span>
+      <div class="inputs">
+        <div class="input-group">
+          <span class="input-label label-pos">✅ Positive (+)</span>
+          <input type="text" id="pos-${i}" placeholder="e.g. went" autocomplete="off" spellcheck="false" />
+          <span class="answer-reveal" id="rev-pos-${i}">✓ ${ex.pos[0]}</span>
+        </div>
+        <div class="input-group">
+          <span class="input-label label-neg">❌ Negative (−)</span>
+          <input type="text" id="neg-${i}" placeholder="e.g. didn't go" autocomplete="off" spellcheck="false" />
+          <span class="answer-reveal" id="rev-neg-${i}">✓ ${ex.neg[0]}</span>
+        </div>
+      </div>
+    </div>`;
+});
+
+function norm(s) { return s.trim().toLowerCase().replace(/[''`]/g, "'"); }
+
+function checkAnswers() {
+  let correct = 0, total = exercises.length * 2;
+  exercises.forEach((ex, i) => {
+    ["pos","neg"].forEach(type => {
+      const inp = document.getElementById(`${type}-${i}`);
+      const rev = document.getElementById(`rev-${type}-${i}`);
+      const val = norm(inp.value);
+      const answers = ex[type];
+      const ok = val.length > 0 && answers.some(a => norm(a) === val);
+      const attempted = val.length > 0;
+      inp.className = attempted ? (ok ? "correct" : "wrong") : "";
+      if (ok) { correct++; rev.classList.remove("show"); }
+      else if (attempted) { rev.classList.add("show"); }
+    });
+  });
+
+  const board = document.getElementById("scoreboard");
+  const numEl = document.getElementById("score-num");
+  const msgEl = document.getElementById("score-msg");
+  board.style.display = "block";
+  numEl.textContent = `${correct} / ${total}`;
+  const pct = correct / total;
+  if (pct === 1)        { msgEl.textContent = "🎉 Perfect! Amazing work!"; msgEl.style.color = "#16a34a"; }
+  else if (pct >= 0.8)  { msgEl.textContent = "🌟 Great job — almost there!"; msgEl.style.color = "#2563eb"; }
+  else if (pct >= 0.5)  { msgEl.textContent = "💪 Good effort — keep practising!"; msgEl.style.color = "#d97706"; }
+  else                  { msgEl.textContent = "📚 Let's review together!"; msgEl.style.color = "#dc2626"; }
+}
+
+function resetAll() {
+  exercises.forEach((_, i) => {
+    ["pos","neg"].forEach(type => {
+      const inp = document.getElementById(`${type}-${i}`);
+      inp.value = "";
+      inp.className = "";
+      document.getElementById(`rev-${type}-${i}`).classList.remove("show");
+    });
+  });
+  document.getElementById("scoreboard").style.display = "none";
+}
+</script>
+</body>
+</html>

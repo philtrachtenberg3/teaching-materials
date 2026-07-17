@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Debate Activities — Upper Intermediate</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0F0F0F;
+  --surface: #1C1C1C;
+  --surface2: #252525;
+  --text: #F2EFE6;
+  --muted: #666;
+  --accent: #FFD447;
+  --sa: #4ECDC4;
+  --a: #A8E6CF;
+  --d: #FFB347;
+  --sd: #FF6B6B;
+  --fine: #4ECDC4;
+  --cheat: #FF6B6B;
+  --music-col: #c084fc;
+}
+
+html, body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; height: 100%; overflow: hidden; }
+
+.screen { position: fixed; inset: 0; display: none; flex-direction: column; }
+.screen.active { display: flex; }
+
+/* ── HOME ── */
+#home { align-items: center; justify-content: center; gap: 2rem; padding: 2rem; text-align: center; }
+.home-eyebrow { font-size: 12px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); }
+.home-title { font-family: 'Bebas Neue', cursive; font-size: clamp(56px, 10vw, 110px); letter-spacing: 0.02em; line-height: 0.9; }
+.home-title span { color: var(--accent); }
+.activity-cards { display: flex; gap: 1.5rem; margin-top: 1rem; flex-wrap: wrap; justify-content: center; }
+.activity-card { background: var(--surface); border: 1px solid #2a2a2a; border-radius: 16px; padding: 2rem; width: 280px; cursor: pointer; transition: border-color 0.2s, transform 0.2s; text-align: left; }
+.activity-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+.card-num { font-family: 'Bebas Neue', cursive; font-size: 56px; color: var(--accent); line-height: 1; margin-bottom: 0.5rem; }
+.card-title { font-size: 18px; font-weight: 600; margin-bottom: 0.5rem; }
+.card-desc { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+/* ── SHARED ── */
+.top-bar { position: relative; display: flex; align-items: center; justify-content: center; padding: 0.85rem 1.5rem; flex-shrink: 0; border-bottom: 1px solid #1e1e1e; z-index: 30; }
+.home-btn { position: absolute; left: 1.5rem; background: transparent; border: none; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: color 0.15s; }
+.home-btn:hover { color: var(--text); }
+.screen-label { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.nav-btn { background: transparent; border: 1px solid #3a3a3a; border-radius: 8px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 9px 22px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.nav-btn:hover:not(:disabled) { background: var(--surface2); border-color: #555; }
+.nav-btn:disabled { opacity: 0.25; cursor: default; }
+.nav-btn.accent { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+.nav-btn.accent:hover:not(:disabled) { background: #e8c040; }
+.nav-btn.sm { font-size: 13px; padding: 7px 16px; }
+
+/* ── FOUR CORNERS ── */
+#corners { overflow: hidden; }
+.stmt-nav { display: flex; gap: 6px; padding: 10px 1.5rem; flex-shrink: 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid #1e1e1e; }
+.stmt-nav::-webkit-scrollbar { display: none; }
+.stmt-pill { flex-shrink: 0; background: transparent; border: 1px solid #2e2e2e; border-radius: 20px; padding: 5px 14px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: border-color 0.15s, background 0.15s; text-align: left; }
+.stmt-pill:hover { border-color: #555; background: var(--surface); }
+.stmt-pill.active { border-color: var(--accent); background: rgba(255,212,71,0.08); }
+.pill-cat { display: block; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); line-height: 1.3; }
+.stmt-pill.active .pill-cat { color: var(--accent); }
+.pill-word { display: block; font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.3; }
+
+.corners-main { flex: 1; position: relative; overflow: hidden; }
+.corner-label { position: absolute; width: 175px; padding: 14px 16px; font-family: 'Bebas Neue', cursive; font-size: 22px; letter-spacing: 0.05em; z-index: 10; line-height: 1; }
+.corner-label.tl { top: 0; left: 0; color: var(--sa); border-bottom: 2px solid var(--sa); border-right: 2px solid var(--sa); border-bottom-right-radius: 12px; }
+.corner-label.tr { top: 0; right: 0; text-align: right; color: var(--a); border-bottom: 2px solid var(--a); border-left: 2px solid var(--a); border-bottom-left-radius: 12px; }
+.corner-label.bl { bottom: 0; left: 0; color: var(--d); border-top: 2px solid var(--d); border-right: 2px solid var(--d); border-top-right-radius: 12px; }
+.corner-label.br { bottom: 0; right: 0; text-align: right; color: var(--sd); border-top: 2px solid var(--sd); border-left: 2px solid var(--sd); border-top-left-radius: 12px; }
+.corner-arrow { display: block; font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 400; opacity: 0.55; margin-top: 4px; }
+
+.corners-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 100px 220px; text-align: center; gap: 1rem; pointer-events: none; }
+.stmt-tag { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); opacity: 0.9; }
+.stmt-text { font-family: 'Fraunces', serif; font-style: italic; font-size: clamp(26px, 3.4vw, 52px); line-height: 1.45; color: var(--text); max-width: 680px; }
+.stmt-text::before { content: '\201C'; }
+.stmt-text::after  { content: '\201D'; }
+
+.corners-bottom { flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 0.85rem 2rem; border-top: 1px solid #1e1e1e; }
+.progress-dots { display: flex; gap: 8px; align-items: center; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #2e2e2e; transition: background 0.2s, transform 0.2s; cursor: pointer; }
+.dot:hover { background: #555; }
+.dot.current { background: var(--accent); transform: scale(1.3); }
+.dot.done { background: #4a4a4a; }
+
+/* ── SPECTRUM ── */
+#spectrum { overflow: hidden; }
+.sp-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; }
+
+/* Intro view */
+.sp-intro { max-width: 560px; width: 100%; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
+.sp-intro-icon { font-family: 'Bebas Neue', cursive; font-size: 72px; color: var(--accent); line-height: 1; }
+.sp-section-num { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.sp-intro-title { font-family: 'Bebas Neue', cursive; font-size: clamp(42px, 7vw, 72px); letter-spacing: 0.03em; line-height: 1; }
+.sp-intro-prompt { font-family: 'Fraunces', serif; font-style: italic; font-size: clamp(18px, 2.2vw, 26px); line-height: 1.5; color: var(--text); }
+.sp-intro-hint { font-size: 14px; color: var(--muted); line-height: 1.6; max-width: 400px; }
+
+/* Placing view */
+.sp-placing { width: 100%; max-width: 820px; display: flex; flex-direction: column; gap: 1.5rem; }
+.sp-progress { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 0.75rem; }
+.sp-progress-bar { flex: 1; height: 3px; background: #2a2a2a; border-radius: 2px; overflow: hidden; }
+.sp-progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.4s; }
+.sp-scenario-card { background: var(--surface); border: 1px solid #333; border-radius: 14px; padding: 1.75rem 2rem; font-family: 'Fraunces', serif; font-style: italic; font-size: clamp(20px, 2.5vw, 32px); line-height: 1.45; text-align: center; color: var(--text); position: relative; }
+.sp-scenario-card.placed { border-color: #444; opacity: 0.7; }
+.sp-placed-badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--surface2); border: 1px solid #444; border-radius: 20px; padding: 2px 12px; font-family: 'DM Sans', sans-serif; font-style: normal; font-size: 12px; color: var(--accent); white-space: nowrap; }
+
+/* The line */
+.sp-line-section { display: flex; flex-direction: column; gap: 0; }
+.sp-line-instruction { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 0.75rem; transition: opacity 0.3s; }
+.sp-track-outer { position: relative; padding: 36px 0 36px; cursor: crosshair; user-select: none; }
+.sp-track-outer.disabled { cursor: default; pointer-events: none; }
+.sp-track-bar { position: absolute; top: 50%; transform: translateY(-50%); left: 0; right: 0; height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--fine) 0%, #444 50%, var(--cheat) 100%); }
+.sp-ghost { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 18px; height: 18px; border-radius: 50%; border: 2px dashed #fff; opacity: 0; pointer-events: none; transition: opacity 0.1s; z-index: 5; }
+.sp-track-outer:hover .sp-ghost { opacity: 0.5; }
+.sp-marker { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 14px; height: 14px; border-radius: 50%; z-index: 6; cursor: default; transition: transform 0.2s; }
+.sp-marker:hover { transform: translate(-50%, -50%) scale(1.4); }
+.sp-marker.writing { background: var(--fine); }
+.sp-marker.music { background: var(--music-col); }
+.sp-marker.custom-w { background: var(--fine); outline: 2px dashed var(--fine); outline-offset: 2px; }
+.sp-marker.custom-m { background: var(--music-col); outline: 2px dashed var(--music-col); outline-offset: 2px; }
+.sp-marker-tip { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); background: var(--surface2); border: 1px solid #444; border-radius: 6px; padding: 4px 10px; font-size: 12px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.15s; max-width: 220px; white-space: normal; text-align: center; line-height: 1.3; }
+.sp-marker:hover .sp-marker-tip { opacity: 1; }
+.sp-marker-num { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 8px; font-weight: 700; color: #000; line-height: 1; }
+.sp-track-ends { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; }
+.sp-track-ends .fine { color: var(--fine); }
+.sp-track-ends .cheat { color: var(--cheat); }
+
+/* Placed list under line */
+.sp-placed-list { display: flex; flex-direction: column; gap: 6px; margin-top: 0.5rem; max-height: 130px; overflow-y: auto; }
+.sp-placed-item { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.sp-placed-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.sp-placed-dot.writing { background: var(--fine); }
+.sp-placed-dot.music { background: var(--music-col); }
+.sp-placed-dot.custom-w { background: var(--fine); }
+.sp-placed-dot.custom-m { background: var(--music-col); }
+
+/* Actions row */
+.sp-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sp-add-wrap { display: flex; align-items: center; gap: 8px; }
+.sp-add-wrap input { background: var(--surface); border: 1px solid #3a3a3a; border-radius: 8px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 9px 14px; width: 280px; outline: none; }
+.sp-add-wrap input:focus { border-color: #666; }
+.sp-next-hint { font-size: 13px; color: var(--muted); }
+
+/* Summary */
+.sp-summary { width: 100%; max-width: 820px; display: flex; flex-direction: column; gap: 1.5rem; }
+.sp-summary-title { font-family: 'Bebas Neue', cursive; font-size: clamp(32px, 5vw, 52px); letter-spacing: 0.03em; text-align: center; }
+.sp-legend { display: flex; gap: 1.5rem; justify-content: center; font-size: 13px; }
+.sp-legend-item { display: flex; align-items: center; gap: 6px; }
+.sp-legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+.sp-summary-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sp-sum-item { background: var(--surface); border-radius: 8px; padding: 10px 14px; font-size: 13px; display: flex; align-items: flex-start; gap: 10px; line-height: 1.4; }
+.sp-sum-pos { font-family: 'Bebas Neue', cursive; font-size: 18px; color: var(--muted); flex-shrink: 0; line-height: 1.1; }
+
+@media (max-width: 700px) {
+  .activity-cards { flex-direction: column; }
+  .corners-center { padding: 90px 60px; }
+  .corner-label { width: 130px; font-size: 17px; }
+  .sp-summary-list { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HOME ══ -->
+<div class="screen active" id="home">
+  <div class="home-eyebrow">Upper Intermediate — English</div>
+  <div class="home-title">DEBATE<br><span>ACTIVITIES</span></div>
+  <div class="activity-cards">
+    <div class="activity-card" onclick="spInit(); showScreen('spectrum')">
+      <div class="card-num">01</div>
+      <div class="card-title">Where do you draw the line?</div>
+      <div class="card-desc">Writing and music scenarios. Where does using AI become cheating?</div>
+    </div>
+    <div class="activity-card" onclick="showCorners()">
+      <div class="card-num">02</div>
+      <div class="card-title">Four Corners</div>
+      <div class="card-desc">7 controversial statements. Move to your corner and defend your position.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FOUR CORNERS ══ -->
+<div class="screen" id="corners">
+  <div class="top-bar">
+    <button class="home-btn" onclick="showScreen('home')">← home</button>
+    <span class="screen-label">Four Corners</span>
+  </div>
+  <div class="stmt-nav" id="stmt-nav"></div>
+  <div class="corners-main">
+    <div class="corner-label tl">Strongly agree<span class="corner-arrow">→ top left</span></div>
+    <div class="corner-label tr">Agree<span class="corner-arrow">top right ←</span></div>
+    <div class="corner-label bl">Disagree<span class="corner-arrow">→ bottom left</span></div>
+    <div class="corner-label br">Strongly disagree<span class="corner-arrow">bottom right ←</span></div>
+    <div class="corners-center">
+      <div class="stmt-tag" id="stmt-tag"></div>
+      <div class="stmt-text" id="stmt-text"></div>
+    </div>
+  </div>
+  <div class="corners-bottom">
+    <button class="nav-btn" id="prev-btn" onclick="goTo(cur - 1)">← prev</button>
+    <div class="progress-dots" id="dots"></div>
+    <button class="nav-btn accent" id="next-btn" onclick="goTo(cur + 1)">next →</button>
+  </div>
+</div>
+
+<!-- ══ SPECTRUM ══ -->
+<div class="screen" id="spectrum">
+  <div class="top-bar">
+    <button class="home-btn" onclick="showScreen('home')">← home</button>
+    <span class="screen-label" id="sp-screen-label">Where do you draw the line?</span>
+  </div>
+  <div class="sp-body" id="sp-body"></div>
+</div>
+
+<script>
+/* ─────────────── FOUR CORNERS ─────────────── */
+const statements = [
+  { cat: 'School',   word: 'Exams',         text: 'Exams are the best way to measure intelligence in school.' },
+  { cat: 'Sport',    word: 'Sportswashing',  text: "Sportswashing works — hosting big events improves a country's image regardless of its politics." },
+  { cat: 'Sport',    word: 'Nationality',    text: 'Athletes should be allowed to represent any country, not just where they were born.' },
+  { cat: 'Tech',     word: 'Free apps',      text: "If an app is free, you are the product — and that's a fair trade." },
+  { cat: 'Tech',     word: 'Hacking',        text: "If a person gets hacked, it is their fault. The government is not responsible for protecting people's digital lives." },
+  { cat: 'Politics', word: 'Borders',        text: 'Rich countries should open their borders.' },
+  { cat: 'Ethics',   word: 'The law',        text: "It's okay to break the law if the law is unjust." }
+];
+
+let cur = 0;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showCorners() {
+  showScreen('corners');
+  buildPills();
+  goTo(0);
+}
+
+function buildPills() {
+  const nav = document.getElementById('stmt-nav');
+  nav.innerHTML = '';
+  statements.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'stmt-pill' + (i === cur ? ' active' : '');
+    btn.id = 'pill-' + i;
+    btn.innerHTML = '<span class="pill-cat">' + s.cat + '</span><span class="pill-word">' + s.word + '</span>';
+    btn.onclick = () => goTo(i);
+    nav.appendChild(btn);
+  });
+}
+
+function goTo(n) {
+  cur = Math.max(0, Math.min(statements.length - 1, n));
+  const s = statements[cur];
+  document.getElementById('stmt-tag').textContent = s.cat;
+  document.getElementById('stmt-text').textContent = s.text;
+  document.getElementById('prev-btn').disabled = cur === 0;
+  document.getElementById('next-btn').disabled = cur === statements.length - 1;
+  document.querySelectorAll('.stmt-pill').forEach((p, i) => p.classList.toggle('active', i === cur));
+  const dots = document.getElementById('dots');
+  dots.innerHTML = '';
+  statements.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === cur ? ' current' : i < cur ? ' done' : '');
+    d.onclick = () => goTo(i);
+    dots.appendChild(d);
+  });
+}
+
+/* ─────────────── SPECTRUM ─────────────── */
+
+const writingBase = [
+  'AI fixes your grammar and spelling',
+  'AI organises your messy notes into an essay',
+  'AI brainstorms ideas for your essay prompt',
+  'AI writes the whole essay from the prompt'
+];
+const musicBase = [
+  'You record your song and AI fixes your vocal pitch',
+  'You record guitar and AI adds drums',
+  'You give AI chords and it composes the full song',
+  'You describe a theme and reference artists — AI makes the track'
+];
+
+let sp = {};
+
+function spInit() {
+  sp = {
+    view: 'intro',        // 'intro' | 'placing' | 'transition' | 'summary'
+    section: 'writing',
+    writingQueue: [...writingBase],
+    musicQueue: [...musicBase],
+    idx: 0,
+    placements: [],       // {text, pct, section, custom}
+    placed: false,        // has current item been placed?
+    showAdd: false,
+  };
+  spRender();
+}
+
+function spRender() {
+  const body = document.getElementById('sp-body');
+  if (sp.view === 'intro') body.innerHTML = spIntroHTML();
+  else if (sp.view === 'placing') body.innerHTML = spPlacingHTML();
+  else if (sp.view === 'transition') body.innerHTML = spTransitionHTML();
+  else if (sp.view === 'summary') body.innerHTML = spSummaryHTML();
+  if (sp.view === 'placing') spBindLine();
+}
+
+/* ── Intro ── */
+function spIntroHTML() {
+  const isWriting = sp.section === 'writing';
+  const num = isWriting ? '01' : '02';
+  const title = isWriting ? 'Writing' : 'Music';
+  const prompt = isWriting
+    ? 'What counts as cheating when using AI to help with writing?'
+    : 'What counts as cheating when using AI to help make music?';
+  const hint = 'You\'ll place ' + (isWriting ? sp.writingQueue.length : sp.musicQueue.length) + ' scenarios on a line from "totally fine" to "definitely cheating".';
+  return '<div class="sp-intro">'
+    + '<div class="sp-section-num">' + num + ' / 02</div>'
+    + '<div class="sp-intro-title">' + title + '</div>'
+    + '<div class="sp-intro-prompt">' + prompt + '</div>'
+    + '<div class="sp-intro-hint">' + hint + '</div>'
+    + '<button class="nav-btn accent" onclick="spStartPlacing()">Let\'s go →</button>'
+    + '</div>';
+}
+
+function spStartPlacing() {
+  sp.view = 'placing';
+  sp.idx = 0;
+  sp.placed = false;
+  sp.showAdd = false;
+  spRender();
+}
+
+/* ── Placing ── */
+function spQueue() { return sp.section === 'writing' ? sp.writingQueue : sp.musicQueue; }
+
+function spPlacingHTML() {
+  const queue = spQueue();
+  const total = queue.length;
+  const scenario = queue[sp.idx];
+  const fillPct = Math.round((sp.idx / total) * 100);
+  const sectionLabel = sp.section === 'writing' ? 'Writing' : 'Music';
+
+  let html = '<div class="sp-placing">';
+
+  // Progress
+  html += '<div class="sp-progress">'
+    + '<span>' + sectionLabel + ' · ' + (sp.idx + 1) + ' of ' + total + '</span>'
+    + '<div class="sp-progress-bar"><div class="sp-progress-fill" style="width:' + fillPct + '%"></div></div>'
+    + '</div>';
+
+  // Scenario card
+  html += '<div class="sp-scenario-card' + (sp.placed ? ' placed' : '') + '">'
+    + (sp.placed ? '<div class="sp-placed-badge">Placed ✓</div>' : '')
+    + scenario
+    + '</div>';
+
+  // Line
+  html += '<div class="sp-line-section">';
+  html += '<div class="sp-line-instruction" id="sp-instruction">'
+    + (sp.placed ? 'Hover over a marker to see the full text' : 'Click on the line to place this scenario')
+    + '</div>';
+  html += '<div class="sp-track-outer' + (sp.placed ? ' disabled' : '') + '" id="sp-track">';
+  html += '<div class="sp-track-bar"></div>';
+  html += '<div class="sp-ghost" id="sp-ghost"></div>';
+  html += spMarkersHTML();
+  html += '</div>';
+  html += '<div class="sp-track-ends"><span class="fine">Totally fine</span><span class="cheat">Definitely cheating</span></div>';
+  html += '</div>';
+
+  // Placed list
+  if (sp.placements.length > 0) {
+    html += '<div class="sp-placed-list">';
+    sp.placements.forEach(function(p) {
+      const cls = p.custom ? 'custom-' + p.section[0] : p.section;
+      const label = posLabel(p.pct);
+      html += '<div class="sp-placed-item"><div class="sp-placed-dot ' + cls + '"></div><span style="color:var(--text)">' + p.text + '</span><span style="margin-left:auto;flex-shrink:0">— ' + label + '</span></div>';
+    });
+    html += '</div>';
+  }
+
+  // Actions
+  html += '<div class="sp-actions">';
+  if (sp.placed) {
+    const isLast = sp.idx === total - 1;
+    if (!isLast) {
+      html += '<button class="nav-btn accent" onclick="spNext()">Next scenario →</button>';
+    } else {
+      const hasMusic = sp.section === 'writing';
+      if (hasMusic) {
+        html += '<button class="nav-btn accent" onclick="spToTransition()">Continue to music →</button>';
+      } else {
+        html += '<button class="nav-btn accent" onclick="spToSummary()">See the results →</button>';
+      }
+    }
+  } else {
+    html += '<span class="sp-next-hint">Place the scenario first</span>';
+  }
+
+  if (!sp.showAdd) {
+    html += '<button class="nav-btn sm" onclick="spShowAdd()" style="margin-left:auto">+ Add your own scenario</button>';
+  } else {
+    html += '<div class="sp-add-wrap" style="margin-left:auto">'
+      + '<input type="text" id="sp-custom-input" placeholder="Describe a scenario..." onkeydown="if(event.key===\'Enter\')spSubmitCustom()">'
+      + '<button class="nav-btn sm accent" onclick="spSubmitCustom()">Add</button>'
+      + '<button class="nav-btn sm" onclick="spHideAdd()">Cancel</button>'
+      + '</div>';
+  }
+
+  html += '</div>'; // actions
+  html += '</div>'; // sp-placing
+  return html;
+}
+
+function spMarkersHTML() {
+  let html = '';
+  sp.placements.forEach(function(p, i) {
+    const cls = p.custom ? 'custom-' + p.section[0] : p.section;
+    html += '<div class="sp-marker ' + cls + '" style="left:' + p.pct + '%">'
+      + '<span class="sp-marker-num">' + (i + 1) + '</span>'
+      + '<div class="sp-marker-tip">' + p.text + '</div>'
+      + '</div>';
+  });
+  return html;
+}
+
+function posLabel(pct) {
+  if (pct < 20) return 'totally fine';
+  if (pct < 40) return 'mostly fine';
+  if (pct < 60) return 'grey area';
+  if (pct < 80) return 'probably cheating';
+  return 'definitely cheating';
+}
+
+function spBindLine() {
+  const track = document.getElementById('sp-track');
+  const ghost = document.getElementById('sp-ghost');
+  if (!track || sp.placed) return;
+
+  track.addEventListener('mousemove', function(e) {
+    const rect = track.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    ghost.style.left = pct + '%';
+  });
+
+  track.addEventListener('mouseleave', function() {
+    ghost.style.opacity = '0';
+  });
+
+  track.addEventListener('mouseenter', function() {
+    if (!sp.placed) ghost.style.opacity = '0.5';
+  });
+
+  track.addEventListener('click', function(e) {
+    if (sp.placed) return;
+    const rect = track.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    spPlace(pct);
+  });
+}
+
+function spPlace(pct) {
+  const queue = spQueue();
+  sp.placements.push({ text: queue[sp.idx], pct: Math.round(pct), section: sp.section, custom: false });
+  sp.placed = true;
+  spRender();
+}
+
+function spNext() {
+  sp.idx++;
+  sp.placed = false;
+  sp.showAdd = false;
+  spRender();
+}
+
+function spShowAdd() { sp.showAdd = true; spRender(); setTimeout(() => { const el = document.getElementById('sp-custom-input'); if(el) el.focus(); }, 50); }
+function spHideAdd() { sp.showAdd = false; spRender(); }
+
+function spSubmitCustom() {
+  const input = document.getElementById('sp-custom-input');
+  if (!input) return;
+  const val = input.value.trim();
+  if (!val) return;
+  const queue = spQueue();
+  queue.push(val);
+  sp.showAdd = false;
+  spRender();
+}
+
+function spToTransition() {
+  sp.view = 'transition';
+  spRender();
+}
+
+function spTransitionHTML() {
+  return '<div class="sp-intro">'
+    + '<div class="sp-section-num" style="color:var(--music-col)">Now: Music</div>'
+    + '<div class="sp-intro-title" style="color:var(--music-col)">Music</div>'
+    + '<div class="sp-intro-prompt">What counts as cheating when using AI to help create music?</div>'
+    + '<div class="sp-intro-hint">Keep your writing placements in mind — does music feel different?</div>'
+    + '<button class="nav-btn accent" onclick="spStartMusic()">Continue →</button>'
+    + '</div>';
+}
+
+function spStartMusic() {
+  sp.section = 'music';
+  sp.view = 'placing';
+  sp.idx = 0;
+  sp.placed = false;
+  sp.showAdd = false;
+  spRender();
+}
+
+function spToSummary() {
+  sp.view = 'summary';
+  spRender();
+}
+
+function spSummaryHTML() {
+  let html = '<div class="sp-summary">';
+  html += '<div class="sp-summary-title">Here\'s where you placed them</div>';
+
+  // Legend
+  html += '<div class="sp-legend">'
+    + '<div class="sp-legend-item"><div class="sp-legend-dot" style="background:var(--fine)"></div>Writing</div>'
+    + '<div class="sp-legend-item"><div class="sp-legend-dot" style="background:var(--music-col)"></div>Music</div>'
+    + '</div>';
+
+  // Summary track
+  html += '<div style="position:relative;padding:28px 0;">';
+  html += '<div class="sp-track-bar"></div>';
+  sp.placements.forEach(function(p, i) {
+    const cls = p.custom ? 'custom-' + p.section[0] : p.section;
+    html += '<div class="sp-marker ' + cls + '" style="left:' + p.pct + '%">'
+      + '<span class="sp-marker-num">' + (i + 1) + '</span>'
+      + '<div class="sp-marker-tip">' + p.text + '</div>'
+      + '</div>';
+  });
+  html += '</div>';
+  html += '<div class="sp-track-ends"><span class="fine">Totally fine</span><span class="cheat">Definitely cheating</span></div>';
+
+  // List
+  const sorted = [...sp.placements].sort((a, b) => a.pct - b.pct);
+  html += '<div class="sp-summary-list">';
+  sorted.forEach(function(p, i) {
+    const dotCls = p.custom ? 'custom-' + p.section[0] : p.section;
+    html += '<div class="sp-sum-item">'
+      + '<div class="sp-placed-dot ' + dotCls + '" style="margin-top:3px;flex-shrink:0"></div>'
+      + '<span>' + p.text + '</span>'
+      + '<span style="margin-left:auto;flex-shrink:0;font-size:12px;color:var(--muted);padding-left:8px">' + p.pct + '%</span>'
+      + '</div>';
+  });
+  html += '</div>';
+
+  html += '<div style="display:flex;gap:10px;justify-content:center">'
+    + '<button class="nav-btn" onclick="spInit()">Start over</button>'
+    + '<button class="nav-btn" onclick="showScreen(\'home\')">← home</button>'
+    + '</div>';
+
+  html += '</div>';
+  return html;
+}
+</script>
+</body>
+</html>

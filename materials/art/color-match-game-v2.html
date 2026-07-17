@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎨 Color Match Challenge - Art Class Game</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Fredoka', 'Comic Sans MS', cursive, sans-serif;
+      overflow-x: hidden;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 26px;
+      height: 26px;
+      background: white;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+      border: 3px solid #667eea;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      background: white;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+      border: 3px solid #667eea;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      50% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.8; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .fade-in {
+      animation: fadeIn 0.4s ease-out;
+    }
+    .timer-warning {
+      animation: timerPulse 0.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // 12 rounds with proper color vocabulary names - FIXED IMAGES
+    const gameSlides = [
+      {
+        id: 1,
+        title: "Coral",
+        subtitle: "A warm pinkish-orange color",
+        image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=600&h=400&fit=crop",
+        targetColor: { r: 255, g: 127, b: 80 },
+        hint: "Think of tropical coral reefs! 🐠",
+        highlightArea: { x: 50, y: 50, size: 60 }
+      },
+      {
+        id: 2,
+        title: "Forest Green",
+        subtitle: "A deep, rich green like pine trees",
+        image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&h=400&fit=crop",
+        targetColor: { r: 34, g: 139, b: 34 },
+        hint: "The color of deep woods and evergreen trees 🌲",
+        highlightArea: { x: 60, y: 50, size: 50 }
+      },
+      {
+        id: 3,
+        title: "Turquoise",
+        subtitle: "A blue-green color like tropical water",
+        image: "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=600&h=400&fit=crop",
+        targetColor: { r: 64, g: 224, b: 208 },
+        hint: "Named after the gemstone! 💎",
+        highlightArea: { x: 40, y: 60, size: 55 }
+      },
+      {
+        id: 4,
+        title: "Lavender",
+        subtitle: "A soft, pale purple color",
+        image: "https://images.unsplash.com/photo-1528756514091-dee5ecaa3278?w=600&auto=format&fit=crop&q=60",
+        targetColor: { r: 180, g: 146, b: 200 },
+        hint: "Like the beautiful purple flower 💜",
+        highlightArea: { x: 50, y: 45, size: 50 }
+      },
+      {
+        id: 5,
+        title: "Mustard Yellow",
+        subtitle: "A warm, brownish-yellow color",
+        image: "https://images.unsplash.com/photo-1597848212624-a19eb35e2651?w=600&h=400&fit=crop",
+        targetColor: { r: 225, g: 173, b: 1 },
+        hint: "Like the condiment on your hot dog! 🌭",
+        highlightArea: { x: 50, y: 40, size: 60 }
+      },
+      {
+        id: 6,
+        title: "Mint Green",
+        subtitle: "A fresh, cool pale green",
+        image: "https://images.unsplash.com/photo-1628556270448-4d4e4148e1b1?w=600&h=400&fit=crop",
+        targetColor: { r: 152, g: 255, b: 152 },
+        hint: "Fresh like mint ice cream! 🍨",
+        highlightArea: { x: 50, y: 50, size: 55 }
+      },
+      {
+        id: 7,
+        title: "Burgundy",
+        subtitle: "A deep, dark red like wine",
+        image: "https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=600&h=400&fit=crop",
+        targetColor: { r: 128, g: 0, b: 32 },
+        hint: "Named after a French wine region 🍷",
+        highlightArea: { x: 50, y: 50, size: 50 }
+      },
+      {
+        id: 8,
+        title: "Sky Blue",
+        subtitle: "A light, bright blue like a clear sky",
+        image: "https://images.unsplash.com/photo-1517483000871-1dbf64a6e1c6?w=600&h=400&fit=crop",
+        targetColor: { r: 135, g: 206, b: 235 },
+        hint: "Look up on a sunny day! ☀️",
+        highlightArea: { x: 50, y: 30, size: 60 }
+      },
+      {
+        id: 9,
+        title: "Peach",
+        subtitle: "A soft orange-pink like the fruit",
+        image: "https://images.unsplash.com/photo-1629828874514-c1e5103f2150?w=600&auto=format&fit=crop&q=60",
+        targetColor: { r: 255, g: 218, b: 185 },
+        hint: "Soft and sweet like the fruit! 🍑",
+        highlightArea: { x: 50, y: 50, size: 55 }
+      },
+      {
+        id: 10,
+        title: "Teal",
+        subtitle: "A medium blue-green color",
+        image: "https://images.unsplash.com/photo-1533748347742-b2e2ff602786?w=600&auto=format&fit=crop&q=60",
+        targetColor: { r: 0, g: 128, b: 128 },
+        hint: "Named after a duck with teal feathers! 🦆",
+        highlightArea: { x: 55, y: 55, size: 50 }
+      },
+      {
+        id: 11,
+        title: "Salmon Pink",
+        subtitle: "A pinkish-orange like salmon fish",
+        image: "https://images.unsplash.com/photo-1675870791718-a12568cfef43?w=600&auto=format&fit=crop&q=60",
+        targetColor: { r: 250, g: 128, b: 114 },
+        hint: "The color of delicious salmon! 🐟",
+        highlightArea: { x: 50, y: 50, size: 55 }
+      },
+      {
+        id: 12,
+        title: "Olive Green",
+        subtitle: "A yellowish-brown green like olives",
+        image: "https://images.unsplash.com/photo-1618100790047-3da47dcd5727?w=600&auto=format&fit=crop&q=60",
+        targetColor: { r: 128, g: 128, b: 0 },
+        hint: "Like the little green fruits on pizza! 🫒",
+        highlightArea: { x: 50, y: 45, size: 50 }
+      }
+    ];
+
+    // Calculate color distance
+    const calculateColorDistance = (color1, color2) => {
+      const rDiff = color1.r - color2.r;
+      const gDiff = color1.g - color2.g;
+      const bDiff = color1.b - color2.b;
+      return Math.sqrt(rDiff * rDiff + gDiff * gDiff + bDiff * bDiff);
+    };
+
+    const getMatchPercentage = (distance) => {
+      const maxDistance = 441.67;
+      return Math.max(0, Math.round((1 - distance / maxDistance) * 100));
+    };
+
+    const getFeedback = (percentage) => {
+      if (percentage >= 95) return { emoji: "🏆", text: "PERFECT MATCH!", color: "#FFD700" };
+      if (percentage >= 85) return { emoji: "🌟", text: "Excellent!", color: "#32CD32" };
+      if (percentage >= 70) return { emoji: "👍", text: "Great job!", color: "#4169E1" };
+      if (percentage >= 50) return { emoji: "💪", text: "Getting closer!", color: "#FF8C00" };
+      return { emoji: "🎨", text: "Keep practicing!", color: "#FF6B6B" };
+    };
+
+    const rgbToHex = (r, g, b) => {
+      return "#" + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+    };
+
+    const hexToRgb = (hex) => {
+      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return result ? {
+        r: parseInt(result[1], 16),
+        g: parseInt(result[2], 16),
+        b: parseInt(result[3], 16)
+      } : null;
+    };
+
+    function ColorMatchGame() {
+      const [currentSlide, setCurrentSlide] = useState(0);
+      const [playerColor, setPlayerColor] = useState({ r: 128, g: 128, b: 128 });
+      const [hexInput, setHexInput] = useState("#808080");
+      const [inputMode, setInputMode] = useState("sliders");
+      const [scores, setScores] = useState([]);
+      const [showResult, setShowResult] = useState(false);
+      const [gameComplete, setGameComplete] = useState(false);
+      const [gameStarted, setGameStarted] = useState(false);
+      
+      // Timer state
+      const [timerDuration, setTimerDuration] = useState(60); // default 60 seconds
+      const [timeRemaining, setTimeRemaining] = useState(60);
+      const [timerActive, setTimerActive] = useState(false);
+      const timerRef = useRef(null);
+      
+      const [gameMode, setGameMode] = useState("single");
+      const [playerName, setPlayerName] = useState("");
+      const [teamAName, setTeamAName] = useState("Team A");
+      const [teamBName, setTeamBName] = useState("Team B");
+      const [currentTeam, setCurrentTeam] = useState("A");
+      const [teamAScores, setTeamAScores] = useState([]);
+      const [teamBScores, setTeamBScores] = useState([]);
+
+      const slide = gameSlides[currentSlide];
+      const distance = calculateColorDistance(playerColor, slide.targetColor);
+      const matchPercentage = getMatchPercentage(distance);
+      const feedback = getFeedback(matchPercentage);
+
+      // Timer effect
+      useEffect(() => {
+        if (timerActive && timeRemaining > 0) {
+          timerRef.current = setTimeout(() => {
+            setTimeRemaining(prev => prev - 1);
+          }, 1000);
+        } else if (timerActive && timeRemaining === 0) {
+          // Auto-submit when timer runs out
+          submitAnswer();
+        }
+        return () => clearTimeout(timerRef.current);
+      }, [timerActive, timeRemaining]);
+
+      // Start timer when round begins
+      useEffect(() => {
+        if (gameStarted && !showResult && !gameComplete) {
+          setTimeRemaining(timerDuration);
+          setTimerActive(true);
+        }
+        return () => {
+          setTimerActive(false);
+          clearTimeout(timerRef.current);
+        };
+      }, [currentSlide, gameStarted]);
+
+      const handleSliderChange = (channel, value) => {
+        const newColor = { ...playerColor, [channel]: parseInt(value) };
+        setPlayerColor(newColor);
+        setHexInput(rgbToHex(newColor.r, newColor.g, newColor.b));
+      };
+
+      const handleHexChange = (value) => {
+        setHexInput(value);
+        if (value.length === 7 && value.startsWith('#')) {
+          const rgb = hexToRgb(value);
+          if (rgb) {
+            setPlayerColor(rgb);
+          }
+        }
+      };
+
+      const submitAnswer = () => {
+        setTimerActive(false);
+        clearTimeout(timerRef.current);
+        setShowResult(true);
+        if (gameMode === "teams") {
+          if (currentTeam === "A") {
+            setTeamAScores([...teamAScores, { slide: currentSlide, percentage: matchPercentage, colorName: slide.title }]);
+          } else {
+            setTeamBScores([...teamBScores, { slide: currentSlide, percentage: matchPercentage, colorName: slide.title }]);
+          }
+        } else {
+          setScores([...scores, { slide: currentSlide, percentage: matchPercentage, colorName: slide.title }]);
+        }
+      };
+
+      const nextSlide = () => {
+        if (currentSlide < gameSlides.length - 1) {
+          setCurrentSlide(prev => prev + 1);
+          setPlayerColor({ r: 128, g: 128, b: 128 });
+          setHexInput("#808080");
+          setShowResult(false);
+          setTimeRemaining(timerDuration);
+          if (gameMode === "teams") {
+            setCurrentTeam(currentTeam === "A" ? "B" : "A");
+          }
+        } else {
+          setGameComplete(true);
+        }
+      };
+
+      const resetGame = () => {
+        setCurrentSlide(0);
+        setPlayerColor({ r: 128, g: 128, b: 128 });
+        setHexInput("#808080");
+        setScores([]);
+        setTeamAScores([]);
+        setTeamBScores([]);
+        setShowResult(false);
+        setGameComplete(false);
+        setGameStarted(false);
+        setPlayerName("");
+        setCurrentTeam("A");
+        setTimerActive(false);
+        setTimeRemaining(timerDuration);
+      };
+
+      const getTeamTotal = (teamScores) => {
+        return teamScores.reduce((sum, s) => sum + s.percentage, 0);
+      };
+
+      const getAverage = (scoreArray) => {
+        return scoreArray.length > 0 ? Math.round(getTeamTotal(scoreArray) / scoreArray.length) : 0;
+      };
+
+      const formatTime = (seconds) => {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+      };
+
+      // Styles
+      const styles = {
+        container: {
+          minHeight: '100vh',
+          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '20px'
+        },
+        card: {
+          background: 'white',
+          borderRadius: '30px',
+          padding: '40px',
+          textAlign: 'center',
+          boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
+          maxWidth: '600px',
+          width: '100%'
+        },
+        title: {
+          fontSize: '2.2rem',
+          background: 'linear-gradient(135deg, #667eea, #764ba2)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+          backgroundClip: 'text',
+          marginBottom: '5px'
+        },
+        button: {
+          background: 'linear-gradient(135deg, #667eea, #764ba2)',
+          color: 'white',
+          border: 'none',
+          padding: '18px 45px',
+          fontSize: '1.4rem',
+          borderRadius: '20px',
+          cursor: 'pointer',
+          boxShadow: '0 10px 30px rgba(102, 126, 234, 0.4)',
+          transition: 'transform 0.2s'
+        },
+        modeButton: (active) => ({
+          padding: '12px 25px',
+          fontSize: '1rem',
+          borderRadius: '12px',
+          border: active ? '3px solid #667eea' : '3px solid #ddd',
+          background: active ? '#667eea' : 'white',
+          color: active ? 'white' : '#666',
+          cursor: 'pointer',
+          transition: 'all 0.2s'
+        }),
+        timerButton: (active) => ({
+          padding: '10px 20px',
+          fontSize: '0.95rem',
+          borderRadius: '10px',
+          border: active ? '3px solid #f093fb' : '3px solid #ddd',
+          background: active ? '#f093fb' : 'white',
+          color: active ? 'white' : '#666',
+          cursor: 'pointer',
+          transition: 'all 0.2s'
+        }),
+        input: {
+          padding: '15px 25px',
+          fontSize: '1.1rem',
+          borderRadius: '15px',
+          border: '3px solid #667eea',
+          width: '100%',
+          boxSizing: 'border-box',
+          textAlign: 'center',
+          outline: 'none'
+        },
+        colorChip: (color, isLight) => ({
+          padding: '5px 12px',
+          background: color,
+          color: isLight ? '#333' : 'white',
+          borderRadius: '20px',
+          fontSize: '0.8rem',
+          fontWeight: 'bold'
+        })
+      };
+
+      // Start Screen
+      if (!gameStarted) {
+        return (
+          <div style={styles.container}>
+            <div style={styles.card} className="fade-in">
+              <div style={{ fontSize: '70px', marginBottom: '15px' }}>🎨</div>
+              <h1 style={styles.title}>Color Match Challenge!</h1>
+              <p style={{ fontSize: '1.1rem', color: '#666', marginBottom: '25px' }}>
+                Learn color names by matching them perfectly!
+              </p>
+
+              {/* Game Mode Selection */}
+              <div style={{ marginBottom: '20px' }}>
+                <div style={{ fontSize: '1rem', color: '#667eea', marginBottom: '10px', fontWeight: 'bold' }}>
+                  Choose Game Mode:
+                </div>
+                <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
+                  <button onClick={() => setGameMode("single")} style={styles.modeButton(gameMode === "single")}>
+                    👤 Single Player
+                  </button>
+                  <button onClick={() => setGameMode("teams")} style={styles.modeButton(gameMode === "teams")}>
+                    👥 Team Competition
+                  </button>
+                </div>
+              </div>
+
+              {/* Timer Duration Selection */}
+              <div style={{ marginBottom: '20px' }}>
+                <div style={{ fontSize: '1rem', color: '#667eea', marginBottom: '10px', fontWeight: 'bold' }}>
+                  ⏱️ Time per Round:
+                </div>
+                <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                  <button onClick={() => setTimerDuration(30)} style={styles.timerButton(timerDuration === 30)}>
+                    30 sec
+                  </button>
+                  <button onClick={() => setTimerDuration(40)} style={styles.timerButton(timerDuration === 40)}>
+                    40 sec
+                  </button>
+                  <button onClick={() => setTimerDuration(45)} style={styles.timerButton(timerDuration === 45)}>
+                    45 sec
+                  </button>
+                  <button onClick={() => setTimerDuration(60)} style={styles.timerButton(timerDuration === 60)}>
+                    1 min
+                  </button>
+                  <button onClick={() => setTimerDuration(90)} style={styles.timerButton(timerDuration === 90)}>
+                    1.5 min
+                  </button>
+                </div>
+              </div>
+
+              {/* Name Input */}
+              {gameMode === "single" ? (
+                <div style={{ marginBottom: '25px' }}>
+                  <input
+                    type="text"
+                    placeholder="Enter your name..."
+                    value={playerName}
+                    onChange={(e) => setPlayerName(e.target.value)}
+                    style={styles.input}
+                  />
+                </div>
+              ) : (
+                <div style={{ marginBottom: '25px', display: 'flex', gap: '15px' }}>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: '0.9rem', color: '#e74c3c', marginBottom: '5px' }}>🔴 Team 1</div>
+                    <input
+                      type="text"
+                      placeholder="Team A name..."
+                      value={teamAName}
+                      onChange={(e) => setTeamAName(e.target.value)}
+                      style={{ ...styles.input, borderColor: '#e74c3c' }}
+                    />
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: '0.9rem', color: '#3498db', marginBottom: '5px' }}>🔵 Team 2</div>
+                    <input
+                      type="text"
+                      placeholder="Team B name..."
+                      value={teamBName}
+                      onChange={(e) => setTeamBName(e.target.value)}
+                      style={{ ...styles.input, borderColor: '#3498db' }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <button
+                onClick={() => {
+                  if (gameMode === "single" && playerName.trim()) {
+                    setTimeRemaining(timerDuration);
+                    setGameStarted(true);
+                  }
+                  if (gameMode === "teams" && teamAName.trim() && teamBName.trim()) {
+                    setTimeRemaining(timerDuration);
+                    setGameStarted(true);
+                  }
+                }}
+                disabled={gameMode === "single" ? !playerName.trim() : (!teamAName.trim() || !teamBName.trim())}
+                style={{
+                  ...styles.button,
+                  background: (gameMode === "single" ? playerName.trim() : (teamAName.trim() && teamBName.trim()))
+                    ? 'linear-gradient(135deg, #667eea, #764ba2)'
+                    : '#ccc',
+                  cursor: (gameMode === "single" ? playerName.trim() : (teamAName.trim() && teamBName.trim())) ? 'pointer' : 'not-allowed',
+                  marginBottom: '20px'
+                }}
+              >
+                🚀 Start Game!
+              </button>
+
+              <div style={{ padding: '20px', background: '#f8f9ff', borderRadius: '15px' }}>
+                <h3 style={{ color: '#667eea', marginBottom: '10px', fontSize: '1rem' }}>🎯 Colors You'll Learn:</h3>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center' }}>
+                  {gameSlides.map((s, i) => (
+                    <span key={i} style={styles.colorChip(
+                      rgbToHex(s.targetColor.r, s.targetColor.g, s.targetColor.b),
+                      (s.targetColor.r + s.targetColor.g + s.targetColor.b) > 400
+                    )}>
+                      {s.title}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      // Game Complete Screen - Teams
+      if (gameComplete && gameMode === "teams") {
+        const teamATotal = getTeamTotal(teamAScores);
+        const teamBTotal = getTeamTotal(teamBScores);
+        const winner = teamATotal > teamBTotal ? teamAName : teamBTotal > teamATotal ? teamBName : "TIE";
+
+        return (
+          <div style={styles.container}>
+            <div style={{ ...styles.card, maxWidth: '700px' }} className="fade-in">
+              <div style={{ fontSize: '80px', marginBottom: '15px' }}>🏆</div>
+              <h1 style={styles.title}>
+                {winner === "TIE" ? "It's a Tie!" : `${winner} Wins!`}
+              </h1>
+
+              <div style={{ display: 'flex', gap: '20px', marginTop: '30px', marginBottom: '30px' }}>
+                <div style={{
+                  flex: 1,
+                  background: teamATotal >= teamBTotal ? 'linear-gradient(135deg, #ffd700, #ffed4a)' : '#f5f5f5',
+                  borderRadius: '20px',
+                  padding: '25px',
+                  border: '3px solid #e74c3c'
+                }}>
+                  <div style={{ fontSize: '1.3rem', color: '#e74c3c', fontWeight: 'bold' }}>🔴 {teamAName}</div>
+                  <div style={{ fontSize: '3rem', fontWeight: 'bold', color: '#333' }}>{teamATotal}</div>
+                  <div style={{ color: '#666' }}>Total Points</div>
+                  <div style={{ fontSize: '1.1rem', marginTop: '10px' }}>Avg: {getAverage(teamAScores)}%</div>
+                </div>
+                <div style={{
+                  flex: 1,
+                  background: teamBTotal >= teamATotal ? 'linear-gradient(135deg, #ffd700, #ffed4a)' : '#f5f5f5',
+                  borderRadius: '20px',
+                  padding: '25px',
+                  border: '3px solid #3498db'
+                }}>
+                  <div style={{ fontSize: '1.3rem', color: '#3498db', fontWeight: 'bold' }}>🔵 {teamBName}</div>
+                  <div style={{ fontSize: '3rem', fontWeight: 'bold', color: '#333' }}>{teamBTotal}</div>
+                  <div style={{ color: '#666' }}>Total Points</div>
+                  <div style={{ fontSize: '1.1rem', marginTop: '10px' }}>Avg: {getAverage(teamBScores)}%</div>
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '25px' }}>
+                <h3 style={{ color: '#667eea', marginBottom: '15px' }}>Round by Round:</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '10px' }}>
+                  {gameSlides.map((s, i) => {
+                    const aScore = teamAScores.find(sc => sc.slide === i);
+                    const bScore = teamBScores.find(sc => sc.slide === i);
+                    return (
+                      <div key={i} style={{
+                        background: '#f8f9ff',
+                        borderRadius: '12px',
+                        padding: '10px',
+                        fontSize: '0.85rem'
+                      }}>
+                        <div style={{ fontWeight: 'bold', marginBottom: '5px' }}>{s.title}</div>
+                        <div style={{ color: '#e74c3c' }}>🔴 {aScore ? `${aScore.percentage}%` : '-'}</div>
+                        <div style={{ color: '#3498db' }}>🔵 {bScore ? `${bScore.percentage}%` : '-'}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <button onClick={resetGame} style={styles.button}>
+                🔄 Play Again!
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      // Game Complete Screen - Single Player
+      if (gameComplete) {
+        const getFinalGrade = (avg) => {
+          if (avg >= 90) return { grade: "A+", emoji: "🏆", message: "Color Master!" };
+          if (avg >= 80) return { grade: "A", emoji: "🌟", message: "Excellent Artist!" };
+          if (avg >= 70) return { grade: "B", emoji: "🎨", message: "Great Work!" };
+          if (avg >= 60) return { grade: "C", emoji: "👍", message: "Good Job!" };
+          return { grade: "D", emoji: "💪", message: "Keep Practicing!" };
+        };
+        const finalGrade = getFinalGrade(getAverage(scores));
+
+        return (
+          <div style={styles.container}>
+            <div style={styles.card} className="fade-in">
+              <div style={{ fontSize: '80px', marginBottom: '15px' }}>{finalGrade.emoji}</div>
+              <h1 style={{ fontSize: '2rem', color: '#333' }}>Great job, {playerName}!</h1>
+              
+              <div style={{
+                background: 'linear-gradient(135deg, #667eea, #764ba2)',
+                borderRadius: '20px',
+                padding: '25px',
+                margin: '25px 0',
+                color: 'white'
+              }}>
+                <div style={{ fontSize: '3.5rem', fontWeight: 'bold' }}>{finalGrade.grade}</div>
+                <div style={{ fontSize: '1.3rem' }}>{finalGrade.message}</div>
+                <div style={{ marginTop: '10px', opacity: 0.9 }}>Average: {getAverage(scores)}%</div>
+              </div>
+
+              <div style={{ marginBottom: '25px' }}>
+                <h3 style={{ color: '#667eea', marginBottom: '15px' }}>Your Color Scores:</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: '10px' }}>
+                  {scores.map((score, index) => (
+                    <div key={index} style={{
+                      background: score.percentage >= 70 ? '#d4edda' : score.percentage >= 50 ? '#fff3cd' : '#f8d7da',
+                      padding: '12px',
+                      borderRadius: '12px'
+                    }}>
+                      <div style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{score.colorName}</div>
+                      <div style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>{score.percentage}%</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <button onClick={resetGame} style={styles.button}>
+                🔄 Play Again!
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      // Main Game Screen
+      return (
+        <div style={{
+          minHeight: '100vh',
+          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)',
+          padding: '20px'
+        }}>
+          {/* Header */}
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            maxWidth: '1200px',
+            margin: '0 auto 20px',
+            color: 'white',
+            flexWrap: 'wrap',
+            gap: '10px'
+          }}>
+            {gameMode === "teams" ? (
+              <>
+                <div style={{
+                  background: currentTeam === "A" ? 'rgba(231,76,60,0.3)' : 'rgba(255,255,255,0.1)',
+                  padding: '10px 20px',
+                  borderRadius: '15px',
+                  border: currentTeam === "A" ? '2px solid #e74c3c' : '2px solid transparent'
+                }}>
+                  🔴 {teamAName}: <strong>{getTeamTotal(teamAScores)}</strong>
+                </div>
+                <div style={{
+                  background: 'rgba(255,255,255,0.2)',
+                  padding: '10px 25px',
+                  borderRadius: '20px',
+                  fontSize: '1.1rem'
+                }}>
+                  Round {currentSlide + 1} / {gameSlides.length}
+                </div>
+                <div style={{
+                  background: currentTeam === "B" ? 'rgba(52,152,219,0.3)' : 'rgba(255,255,255,0.1)',
+                  padding: '10px 20px',
+                  borderRadius: '15px',
+                  border: currentTeam === "B" ? '2px solid #3498db' : '2px solid transparent'
+                }}>
+                  🔵 {teamBName}: <strong>{getTeamTotal(teamBScores)}</strong>
+                </div>
+              </>
+            ) : (
+              <>
+                <div style={{ fontSize: '1.1rem' }}>🎨 <strong>{playerName}</strong></div>
+                <div style={{
+                  background: 'rgba(255,255,255,0.2)',
+                  padding: '10px 25px',
+                  borderRadius: '20px'
+                }}>
+                  Round {currentSlide + 1} / {gameSlides.length}
+                </div>
+                <div style={{ fontSize: '1.1rem' }}>Score: <strong>{getAverage(scores)}%</strong></div>
+              </>
+            )}
+          </div>
+
+          {/* Timer Display */}
+          {!showResult && (
+            <div style={{ maxWidth: '1200px', margin: '0 auto 15px', textAlign: 'center' }}>
+              <div 
+                className={timeRemaining <= 10 ? 'timer-warning' : ''}
+                style={{
+                  display: 'inline-block',
+                  background: timeRemaining <= 10 ? '#e74c3c' : 'rgba(255,255,255,0.2)',
+                  color: 'white',
+                  padding: '12px 35px',
+                  borderRadius: '25px',
+                  fontSize: '1.5rem',
+                  fontWeight: 'bold'
+                }}
+              >
+                ⏱️ {formatTime(timeRemaining)}
+              </div>
+            </div>
+          )}
+
+          {/* Current Team Indicator */}
+          {gameMode === "teams" && !showResult && (
+            <div style={{ maxWidth: '1200px', margin: '0 auto 15px', textAlign: 'center' }}>
+              <div style={{
+                display: 'inline-block',
+                background: currentTeam === "A" ? '#e74c3c' : '#3498db',
+                color: 'white',
+                padding: '10px 25px',
+                borderRadius: '20px',
+                fontSize: '1.2rem',
+                fontWeight: 'bold'
+              }}>
+                {currentTeam === "A" ? `🔴 ${teamAName}'s Turn!` : `🔵 ${teamBName}'s Turn!`}
+              </div>
+            </div>
+          )}
+
+          {/* Main Content */}
+          <div style={{
+            maxWidth: '1200px',
+            margin: '0 auto',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
+            gap: '25px'
+          }}>
+            {/* Image Section */}
+            <div style={{
+              background: 'white',
+              borderRadius: '25px',
+              padding: '25px',
+              boxShadow: '0 15px 50px rgba(0,0,0,0.2)'
+            }} className="fade-in">
+              <div style={{ textAlign: 'center', marginBottom: '15px' }}>
+                <h2 style={{ fontSize: '1.8rem', color: '#667eea', marginBottom: '5px' }}>
+                  {slide.title}
+                </h2>
+                <p style={{ color: '#888', fontSize: '1rem', margin: 0 }}>{slide.subtitle}</p>
+              </div>
+              
+              <div style={{ position: 'relative', borderRadius: '15px', overflow: 'hidden' }}>
+                <img
+                  src={slide.image}
+                  alt={slide.title}
+                  style={{ width: '100%', height: '280px', objectFit: 'cover' }}
+                  onError={(e) => {
+                    e.target.style.display = 'none';
+                    e.target.nextSibling.style.display = 'flex';
+                  }}
+                />
+                <div style={{
+                  display: 'none',
+                  width: '100%',
+                  height: '280px',
+                  background: `linear-gradient(135deg, ${rgbToHex(slide.targetColor.r, slide.targetColor.g, slide.targetColor.b)}, ${rgbToHex(Math.max(0, slide.targetColor.r - 30), Math.max(0, slide.targetColor.g - 30), Math.max(0, slide.targetColor.b - 30))})`,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'white',
+                  fontSize: '1.2rem'
+                }}>
+                  {slide.title}
+                </div>
+                <div style={{
+                  position: 'absolute',
+                  left: `${slide.highlightArea.x}%`,
+                  top: `${slide.highlightArea.y}%`,
+                  transform: 'translate(-50%, -50%)',
+                  width: `${slide.highlightArea.size}px`,
+                  height: `${slide.highlightArea.size}px`,
+                  border: '4px solid white',
+                  borderRadius: '50%',
+                  boxShadow: '0 0 20px rgba(0,0,0,0.5), inset 0 0 20px rgba(255,255,255,0.3)',
+                  animation: 'pulse 2s infinite'
+                }} />
+              </div>
+
+              <p style={{
+                textAlign: 'center',
+                marginTop: '15px',
+                fontSize: '1.05rem',
+                color: '#666',
+                fontStyle: 'italic'
+              }}>
+                {slide.hint}
+              </p>
+
+              {/* Target Color */}
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '20px',
+                marginTop: '20px',
+                padding: '20px',
+                background: '#f8f9ff',
+                borderRadius: '15px'
+              }}>
+                <div>
+                  <div style={{ fontSize: '0.9rem', color: '#666', marginBottom: '8px', textAlign: 'center' }}>
+                    🎯 TARGET: {slide.title.toUpperCase()}
+                  </div>
+                  <div style={{
+                    width: '90px',
+                    height: '90px',
+                    borderRadius: '15px',
+                    backgroundColor: rgbToHex(slide.targetColor.r, slide.targetColor.g, slide.targetColor.b),
+                    border: '4px solid white',
+                    boxShadow: '0 5px 20px rgba(0,0,0,0.2)'
+                  }} />
+                  <div style={{ fontSize: '0.8rem', color: '#999', marginTop: '8px', textAlign: 'center' }}>
+                    {rgbToHex(slide.targetColor.r, slide.targetColor.g, slide.targetColor.b).toUpperCase()}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Controls Section */}
+            <div style={{
+              background: 'white',
+              borderRadius: '25px',
+              padding: '25px',
+              boxShadow: '0 15px 50px rgba(0,0,0,0.2)'
+            }} className="fade-in">
+              <h2 style={{
+                textAlign: 'center',
+                fontSize: '1.6rem',
+                color: '#667eea',
+                marginBottom: '20px'
+              }}>
+                🎨 Mix Your Color!
+              </h2>
+
+              {/* Mode Toggle - only show if not showing result */}
+              {!showResult && (
+                <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', justifyContent: 'center' }}>
+                  <button
+                    onClick={() => setInputMode("sliders")}
+                    style={{
+                      padding: '8px 18px',
+                      fontSize: '0.9rem',
+                      borderRadius: '10px',
+                      border: 'none',
+                      background: inputMode === "sliders" ? '#667eea' : '#eee',
+                      color: inputMode === "sliders" ? 'white' : '#666',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    🎚️ Sliders
+                  </button>
+                  <button
+                    onClick={() => setInputMode("hex")}
+                    style={{
+                      padding: '8px 18px',
+                      fontSize: '0.9rem',
+                      borderRadius: '10px',
+                      border: 'none',
+                      background: inputMode === "hex" ? '#667eea' : '#eee',
+                      color: inputMode === "hex" ? 'white' : '#666',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    🔢 Hex Code
+                  </button>
+                </div>
+              )}
+
+              {/* Your Color Preview */}
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '25px' }}>
+                <div>
+                  <div style={{ fontSize: '0.9rem', color: '#666', marginBottom: '8px', textAlign: 'center' }}>
+                    YOUR MIX
+                  </div>
+                  <div style={{
+                    width: '110px',
+                    height: '110px',
+                    borderRadius: '20px',
+                    backgroundColor: rgbToHex(playerColor.r, playerColor.g, playerColor.b),
+                    border: '4px solid white',
+                    boxShadow: '0 8px 30px rgba(0,0,0,0.2)',
+                    transition: 'background-color 0.1s'
+                  }} />
+                  <div style={{ fontSize: '0.9rem', color: '#999', marginTop: '8px', textAlign: 'center' }}>
+                    {rgbToHex(playerColor.r, playerColor.g, playerColor.b).toUpperCase()}
+                  </div>
+                </div>
+              </div>
+
+              {/* Input Controls - only show if not showing result */}
+              {!showResult && inputMode === "sliders" && (
+                <div style={{ marginBottom: '25px' }}>
+                  {/* Red */}
+                  <div style={{ marginBottom: '18px' }}>
+                    <label style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      marginBottom: '6px',
+                      fontWeight: 'bold',
+                      color: '#e74c3c'
+                    }}>
+                      🔴 Red: {playerColor.r}
+                    </label>
+                    <input
+                      type="range" min="0" max="255"
+                      value={playerColor.r}
+                      onChange={(e) => handleSliderChange('r', e.target.value)}
+                      style={{
+                        width: '100%',
+                        background: 'linear-gradient(to right, #000, #ff0000)'
+                      }}
+                    />
+                  </div>
+                  {/* Green */}
+                  <div style={{ marginBottom: '18px' }}>
+                    <label style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      marginBottom: '6px',
+                      fontWeight: 'bold',
+                      color: '#27ae60'
+                    }}>
+                      🟢 Green: {playerColor.g}
+                    </label>
+                    <input
+                      type="range" min="0" max="255"
+                      value={playerColor.g}
+                      onChange={(e) => handleSliderChange('g', e.target.value)}
+                      style={{
+                        width: '100%',
+                        background: 'linear-gradient(to right, #000, #00ff00)'
+                      }}
+                    />
+                  </div>
+                  {/* Blue */}
+                  <div style={{ marginBottom: '18px' }}>
+                    <label style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      marginBottom: '6px',
+                      fontWeight: 'bold',
+                      color: '#3498db'
+                    }}>
+                      🔵 Blue: {playerColor.b}
+                    </label>
+                    <input
+                      type="range" min="0" max="255"
+                      value={playerColor.b}
+                      onChange={(e) => handleSliderChange('b', e.target.value)}
+                      style={{
+                        width: '100%',
+                        background: 'linear-gradient(to right, #000, #0000ff)'
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {!showResult && inputMode === "hex" && (
+                <div style={{ marginBottom: '25px', textAlign: 'center' }}>
+                  <p style={{ color: '#666', marginBottom: '15px', fontSize: '0.95rem' }}>
+                    Paste your hex code from the online color mixer:
+                  </p>
+                  <input
+                    type="text"
+                    value={hexInput}
+                    onChange={(e) => handleHexChange(e.target.value)}
+                    placeholder="#RRGGBB"
+                    maxLength={7}
+                    style={{
+                      padding: '15px 25px',
+                      fontSize: '1.5rem',
+                      borderRadius: '15px',
+                      border: '3px solid #667eea',
+                      width: '180px',
+                      textAlign: 'center',
+                      fontFamily: 'monospace',
+                      outline: 'none',
+                      textTransform: 'uppercase'
+                    }}
+                  />
+                  <p style={{ color: '#888', marginTop: '10px', fontSize: '0.85rem' }}>
+                    Example: #FF5733 or #4CAF50
+                  </p>
+                </div>
+              )}
+
+              {/* Result Display with Correct RGB */}
+              {showResult && (
+                <div style={{
+                  background: `linear-gradient(135deg, ${feedback.color}22, ${feedback.color}44)`,
+                  border: `3px solid ${feedback.color}`,
+                  borderRadius: '20px',
+                  padding: '20px',
+                  textAlign: 'center',
+                  marginBottom: '20px'
+                }} className="fade-in">
+                  <div style={{ fontSize: '50px' }}>{feedback.emoji}</div>
+                  <div style={{ fontSize: '1.3rem', fontWeight: 'bold', color: feedback.color }}>
+                    {feedback.text}
+                  </div>
+                  <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#333', marginTop: '8px' }}>
+                    {matchPercentage}% Match!
+                  </div>
+                  
+                  {/* Comparison Section */}
+                  <div style={{ marginTop: '20px', paddingTop: '20px', borderTop: '2px solid rgba(0,0,0,0.1)' }}>
+                    <p style={{ fontSize: '0.9rem', color: '#666', marginBottom: '15px' }}>Compare your mix to the correct answer:</p>
+                    
+                    <div style={{ display: 'flex', justifyContent: 'center', gap: '30px', flexWrap: 'wrap' }}>
+                      {/* Your Mix */}
+                      <div style={{ textAlign: 'center' }}>
+                        <div style={{ fontSize: '0.8rem', color: '#888', marginBottom: '5px' }}>Your Mix</div>
+                        <div style={{
+                          width: '60px', height: '60px', borderRadius: '10px',
+                          backgroundColor: rgbToHex(playerColor.r, playerColor.g, playerColor.b),
+                          border: '3px solid white', boxShadow: '0 3px 10px rgba(0,0,0,0.2)',
+                          margin: '0 auto'
+                        }} />
+                        <div style={{ fontSize: '0.75rem', color: '#e74c3c', marginTop: '5px' }}>R: {playerColor.r}</div>
+                        <div style={{ fontSize: '0.75rem', color: '#27ae60' }}>G: {playerColor.g}</div>
+                        <div style={{ fontSize: '0.75rem', color: '#3498db' }}>B: {playerColor.b}</div>
+                      </div>
+                      
+                      {/* Arrow */}
+                      <div style={{ display: 'flex', alignItems: 'center', fontSize: '1.5rem', color: '#999' }}>→</div>
+                      
+                      {/* Correct Answer */}
+                      <div style={{ textAlign: 'center' }}>
+                        <div style={{ fontSize: '0.8rem', color: '#888', marginBottom: '5px' }}>Correct</div>
+                        <div style={{
+                          width: '60px', height: '60px', borderRadius: '10px',
+                          backgroundColor: rgbToHex(slide.targetColor.r, slide.targetColor.g, slide.targetColor.b),
+                          border: '3px solid white', boxShadow: '0 3px 10px rgba(0,0,0,0.2)',
+                          margin: '0 auto'
+                        }} />
+                        <div style={{ fontSize: '0.75rem', color: '#e74c3c', marginTop: '5px' }}>R: {slide.targetColor.r}</div>
+                        <div style={{ fontSize: '0.75rem', color: '#27ae60' }}>G: {slide.targetColor.g}</div>
+                        <div style={{ fontSize: '0.75rem', color: '#3498db' }}>B: {slide.targetColor.b}</div>
+                      </div>
+                    </div>
+                    
+                    {/* Difference indicators */}
+                    <div style={{ marginTop: '15px', fontSize: '0.8rem', color: '#666' }}>
+                      <span style={{ marginRight: '15px', color: '#e74c3c' }}>
+                        R: {playerColor.r > slide.targetColor.r ? '+' : ''}{playerColor.r - slide.targetColor.r}
+                      </span>
+                      <span style={{ marginRight: '15px', color: '#27ae60' }}>
+                        G: {playerColor.g > slide.targetColor.g ? '+' : ''}{playerColor.g - slide.targetColor.g}
+                      </span>
+                      <span style={{ color: '#3498db' }}>
+                        B: {playerColor.b > slide.targetColor.b ? '+' : ''}{playerColor.b - slide.targetColor.b}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Buttons */}
+              <div style={{ display: 'flex', gap: '12px' }}>
+                {!showResult ? (
+                  <button
+                    onClick={submitAnswer}
+                    style={{
+                      flex: 1,
+                      background: 'linear-gradient(135deg, #667eea, #764ba2)',
+                      color: 'white',
+                      border: 'none',
+                      padding: '16px',
+                      fontSize: '1.15rem',
+                      borderRadius: '15px',
+                      cursor: 'pointer',
+                      boxShadow: '0 8px 25px rgba(102, 126, 234, 0.4)'
+                    }}
+                  >
+                    ✅ Lock In!
+                  </button>
+                ) : (
+                  <button
+                    onClick={nextSlide}
+                    style={{
+                      flex: 1,
+                      background: 'linear-gradient(135deg, #1dd1a1, #10ac84)',
+                      color: 'white',
+                      border: 'none',
+                      padding: '16px',
+                      fontSize: '1.15rem',
+                      borderRadius: '15px',
+                      cursor: 'pointer',
+                      boxShadow: '0 8px 25px rgba(29, 209, 161, 0.4)'
+                    }}
+                  >
+                    {currentSlide < gameSlides.length - 1 ? '➡️ Next Round!' : '🏁 See Results!'}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<ColorMatchGame />);
+  </script>
+</body>
+</html>

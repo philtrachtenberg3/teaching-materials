@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teaching Materials — English Language Teaching</title>
+  <meta name="description" content="A library of English language teaching materials for ESO and Bachillerato.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<!-- ============================ MASTHEAD ============================ -->
+<header class="wrap masthead">
+  <div class="masthead-top">
+    <span class="kicker">English Language Teaching</span>
+    <!-- EDIT: point this at your personal / portfolio site -->
+    <a class="back-link" href="#">&larr;&nbsp; Back to my portfolio</a>
+  </div>
+  <!-- EDIT: your name + heading -->
+  <h1 class="title">Teaching <em>Materials</em></h1>
+  <p class="lede">
+    A working library of activities, worksheets and games I've created for
+    teaching English &mdash; built in the classroom, organised for reuse.
+  </p>
+  <div class="meta-line">
+    <span><strong id="stat-count">0</strong> materials</span>
+    <span class="meta-dot"></span>
+    <span>1st&nbsp;ESO &ndash; 1st&nbsp;Bachillerato</span>
+    <span class="meta-dot"></span>
+    <span>Grammar &middot; Vocabulary &middot; Skills</span>
+  </div>
+</header>
+
+<!-- ============================ TOOLBAR ============================ -->
+<div class="toolbar">
+  <div class="wrap toolbar-inner">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+           stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input id="search" type="search" placeholder="Search by keyword, topic or activity…"
+             autocomplete="off" aria-label="Search materials">
+    </div>
+    <div class="select-wrap">
+      <select id="sort" aria-label="Sort materials">
+        <option value="default">Sort: Featured</option>
+        <option value="az">Sort: A &ndash; Z</option>
+        <option value="level">Sort: By level</option>
+      </select>
+    </div>
+    <button class="filter-toggle" id="filterToggle" aria-expanded="false">
+      Filters <span class="count-bub" id="filterCount" hidden>0</span>
+    </button>
+  </div>
+</div>
+
+<!-- ============================ LAYOUT ============================ -->
+<main class="wrap layout">
+
+  <!-- ---- SIDEBAR FILTERS ---- -->
+  <aside class="sidebar" id="sidebar">
+    <div class="filter-head">
+      <h2>Filter</h2>
+      <button class="clear-btn" id="clearBtn" disabled>Clear all</button>
+    </div>
+    <div id="filterGroups"></div>
+  </aside>
+
+  <!-- ---- RESULTS ---- -->
+  <section>
+    <div class="results-bar">
+      <span class="results-count" id="resultsCount"></span>
+      <div class="active-pills" id="activePills"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+</main>
+
+<!-- ============================ FOOTER ============================ -->
+<footer class="wrap foot">
+  <!-- EDIT: your name + year -->
+  <span>&copy; <span id="year"></span> &mdash; Teaching Materials</span>
+  <span>Built for English teachers &amp; their students.</span>
+</footer>
+
+<!-- Scripts: load data first, then app -->
+<script src="data/materials.js"></script>
+<script src="assets/js/app.js"></script>
+
+</body>
+</html>

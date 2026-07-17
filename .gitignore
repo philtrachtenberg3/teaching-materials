@@ -1,0 +1,12 @@
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.Zone.Identifier
+*mshield*
+
+# Office temp files (created while a doc is open)
+~$*
+
+venv
+/venv

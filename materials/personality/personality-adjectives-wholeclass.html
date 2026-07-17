@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personality Adjectives — Whole Class</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg:      #0f172a;
+    --surface: #1e293b;
+    --border:  rgba(255,255,255,0.1);
+    --text:    #f1f5f9;
+    --muted:   #94a3b8;
+    --coral:   #FF6B6B;
+    --teal:    #4ECDC4;
+    --yellow:  #FFE66D;
+    --green:   #4ade80;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ── HOME ──────────────────────────────────────── */
+#home {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 40px 24px;
+    text-align: center;
+}
+#home h1 { font-size: 48px; font-weight: 900; letter-spacing: -1px; margin-bottom: 6px; }
+#home .subtitle { font-size: 17px; color: var(--muted); margin-bottom: 52px; }
+
+.act-grid { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; max-width: 860px; }
+
+.act-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 22px;
+    width: 190px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    margin-top: 16px;
+}
+.act-card:hover { border-color: var(--coral); transform: translateY(-5px); }
+.act-card .step-num {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    background: var(--coral); color: white;
+    font-size: 12px; font-weight: 900; padding: 3px 12px;
+    border-radius: 50px; letter-spacing: .4px; white-space: nowrap;
+}
+.act-card .icon { font-size: 42px; display: block; margin: 8px 0 10px; }
+.act-card h3 { font-size: 16px; font-weight: 900; margin-bottom: 5px; }
+.act-card p  { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+/* ── SCREENS ───────────────────────────────────── */
+.screen { display: none; flex-direction: column; min-height: 100vh; }
+.screen.on { display: flex; }
+
+/* ── TOP BAR ───────────────────────────────────── */
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    gap: 10px;
+}
+.topbar-title { font-size: 15px; font-weight: 900; color: var(--muted); }
+
+.team { display: flex; align-items: center; gap: 8px; }
+.team-label { font-size: 14px; font-weight: 900; }
+.team-a .team-label { color: var(--coral); }
+.team-b .team-label { color: var(--teal); }
+.pts { font-size: 28px; font-weight: 900; min-width: 40px; text-align: center; }
+
+.sc-btn {
+    background: none; border: 2px solid var(--border); color: var(--text);
+    width: 32px; height: 32px; border-radius: 50%; font-size: 17px;
+    font-family: 'Nunito', sans-serif; font-weight: 900; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+}
+.sc-btn:hover { background: rgba(255,255,255,0.1); border-color: white; }
+
+.back-btn {
+    background: none; border: 1px solid var(--border); color: var(--muted);
+    padding: 6px 16px; border-radius: 50px; font-family: 'Nunito', sans-serif;
+    font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.back-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.4); }
+
+/* ── STAGE ─────────────────────────────────────── */
+.stage {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px 20px; max-width: 920px;
+    margin: 0 auto; width: 100%; text-align: center;
+}
+
+.prog {
+    font-size: 12px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: .8px; color: var(--muted); margin-bottom: 18px;
+}
+
+.ctrls { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+.ctrl {
+    padding: 13px 26px; border-radius: 50px;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px;
+    cursor: pointer; border: none; transition: all 0.15s;
+}
+.ctrl-red   { background: var(--coral); color: white; }
+.ctrl-red:hover   { background: #e05555; }
+.ctrl-teal  { background: var(--teal);  color: white; }
+.ctrl-teal:hover  { background: #38b2ab; }
+.ctrl-ghost { background: rgba(255,255,255,0.08); color: var(--text); }
+.ctrl-ghost:hover { background: rgba(255,255,255,0.15); }
+
+.done-card { text-align: center; }
+.done-card .big { font-size: 64px; display: block; margin-bottom: 14px; animation: popIn 0.5s ease; }
+.done-card h2 { font-size: 28px; font-weight: 900; margin-bottom: 8px; }
+.done-card p  { color: var(--muted); font-size: 16px; margin-bottom: 16px; }
+
+/* ── 1. VOCAB REVIEW ───────────────────────────── */
+.vocab-grid {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center; max-width: 820px;
+}
+.vocab-chip {
+    padding: 11px 20px; border-radius: 50px;
+    font-size: 17px; font-weight: 800;
+    background: var(--surface); border: 2px solid var(--border);
+    cursor: pointer; transition: all 0.2s;
+}
+.vocab-chip:hover { border-color: rgba(255,255,255,0.3); }
+.vocab-chip.lit   { background: var(--yellow); color: #1e293b; border-color: var(--yellow); transform: scale(1.08); }
+.vocab-chip.dimmed{ opacity: 0.2; }
+
+.vocab-def {
+    margin-top: 22px; max-width: 640px;
+    background: var(--surface); border-radius: 14px;
+    padding: 18px 24px; border-left: 5px solid var(--yellow);
+    text-align: left; animation: popIn 0.3s ease;
+}
+.vocab-def .vd-word { font-size: 22px; font-weight: 900; color: var(--yellow); margin-bottom: 6px; }
+.vocab-def .vd-text { font-size: 17px; font-weight: 600; line-height: 1.5; }
+
+/* ── 2. DEFINITIONS ────────────────────────────── */
+.question-text {
+    font-size: 26px; font-weight: 800; line-height: 1.45;
+    max-width: 700px; margin-bottom: 28px;
+}
+.opts {
+    display: grid; grid-template-columns: repeat(2,1fr);
+    gap: 13px; width: 100%; max-width: 580px; margin-bottom: 20px;
+}
+.opt {
+    padding: 18px 16px; border-radius: 14px; background: var(--surface);
+    border: 2px solid var(--border); color: var(--text);
+    font-size: 21px; font-weight: 800; transition: all 0.3s;
+}
+.opt.correct { background: #14532d; border-color: var(--green); color: #dcfce7; transform: scale(1.04); }
+.opt.wrong   { background: #7f1d1d; border-color: #f87171; color: #fee2e2; animation: shake 0.4s ease; }
+.opt.fade    { opacity: 0.22; }
+
+/* Memory game */
+.mem-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    width: 100%;
+    max-width: 700px;
+    margin-bottom: 20px;
+}
+.mem-card {
+    height: 80px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 900;
+    cursor: pointer;
+    transition: all 0.25s;
+    user-select: none;
+}
+.mem-card:hover:not(.flipped):not(.matched) { border-color: rgba(255,255,255,0.3); background: #263448; }
+.mem-card.flipped   { background: #1e3a5f; border-color: var(--teal);   color: var(--teal);   cursor: default; }
+.mem-card.matched-a { background: #14532d; border-color: var(--green);  color: #dcfce7;       cursor: default; }
+.mem-card.matched-b { background: #14532d; border-color: var(--green);  color: #dcfce7;       cursor: default; }
+.mem-card.wrong-flash { background: #7f1d1d; border-color: #f87171; color: #fee2e2; }
+.mem-card .face-down { font-size: 26px; color: var(--border); }
+
+.mem-stats { display:flex; gap:20px; justify-content:center; margin-bottom:18px; }
+.mem-stat  { font-size:14px; font-weight:800; color:var(--muted); }
+.mem-stat span { color:var(--text); }
+
+@keyframes shake {
+    0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)}
+}
+
+/* ── 3. OPPOSITES — side by side ───────────────── */
+.opp-layout {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 40px; align-items: center;
+    width: 100%; max-width: 760px;
+}
+.opp-left-panel {
+    text-align: right;
+}
+.opp-word-big {
+    font-size: 56px; font-weight: 900; letter-spacing: -1px;
+    color: var(--coral); line-height: 1.1;
+}
+.opp-sub { font-size: 14px; color: var(--muted); margin-top: 8px; font-weight: 700; }
+
+.opp-right-panel { display: flex; flex-direction: column; gap: 10px; }
+.opp-opt {
+    padding: 16px 20px; border-radius: 14px;
+    background: var(--surface); border: 2px solid var(--border);
+    font-size: 22px; font-weight: 800; cursor: pointer;
+    transition: all 0.2s; text-align: left;
+}
+.opp-opt:hover:not([disabled]) { border-color: rgba(255,255,255,0.3); background: #263448; }
+.opp-opt.correct  { background: #14532d; border-color: var(--green); color: #dcfce7; transform: scale(1.03); cursor: default; }
+.opp-opt.wrong    { background: #7f1d1d; border-color: #f87171; color: #fee2e2; animation: shake 0.4s ease; cursor: default; }
+.opp-opt.fade     { opacity: 0.22; cursor: default; }
+
+.opp-done-pairs {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center; margin-top: 16px; max-width: 760px;
+}
+.opp-pair-tag {
+    font-size: 14px; font-weight: 800;
+    background: var(--surface); border-radius: 50px; padding: 6px 14px;
+    border: 1px solid var(--border);
+}
+.opp-pair-tag .l { color: var(--coral); }
+.opp-pair-tag .r { color: var(--teal); }
+
+/* ── 4. WORD SORT — drag to buckets ────────────── */
+.ws-bank {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center; max-width: 800px;
+    min-height: 54px; margin-bottom: 20px;
+}
+.ws-chip {
+    padding: 10px 20px; border-radius: 50px;
+    font-size: 17px; font-weight: 800;
+    background: var(--surface); border: 2px solid var(--border);
+    cursor: grab; transition: all 0.2s; user-select: none;
+}
+.ws-chip:hover  { border-color: rgba(255,255,255,0.4); transform: translateY(-2px); }
+.ws-chip.dragging { opacity: 0.4; transform: scale(0.95); }
+.ws-chip.correct-chip { background: #14532d; border-color: var(--green);  color: #dcfce7; cursor: default; }
+.ws-chip.wrong-chip   { background: #7f1d1d; border-color: #f87171; color: #fee2e2; animation: shake 0.4s ease; }
+
+.ws-buckets { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; width: 100%; max-width: 800px; margin-bottom: 16px; }
+.ws-bucket {
+    border-radius: 16px; padding: 14px 12px; min-height: 100px;
+    border: 2px dashed; transition: all 0.2s;
+    display: flex; flex-direction: column; gap: 6px;
+}
+.ws-bucket.pos { border-color: #166534; background: rgba(22,101,52,0.15); }
+.ws-bucket.neg { border-color: #991b1b; background: rgba(153,27,27,0.15); }
+.ws-bucket.neu { border-color: #1e3a8a; background: rgba(30,58,138,0.15); }
+.ws-bucket.drag-over { transform: scale(1.03); }
+.ws-bucket.pos.drag-over { background: rgba(22,101,52,0.35); border-style: solid; }
+.ws-bucket.neg.drag-over { background: rgba(153,27,27,0.35); border-style: solid; }
+.ws-bucket.neu.drag-over { background: rgba(30,58,138,0.35); border-style: solid; }
+.ws-bucket h4 {
+    font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px;
+    margin-bottom: 4px; text-align: center;
+}
+.ws-bucket.pos h4 { color: #4ade80; }
+.ws-bucket.neg h4 { color: #f87171; }
+.ws-bucket.neu h4 { color: #93c5fd; }
+.ws-bucket .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+
+@keyframes popIn {
+    from { transform: scale(0.6); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ HOME ═══ -->
+<div id="home">
+    <div style="font-size:50px;margin-bottom:12px">🧠</div>
+    <h1>Personality Adjectives</h1>
+    <p class="subtitle">Whole Class ·&nbsp; Run in order ↓</p>
+    <div class="act-grid">
+        <div class="act-card" onclick="launch('vocab')">
+            <div class="step-num">Step 1</div>
+            <span class="icon">📋</span>
+            <h3>Vocab Review</h3>
+            <p>All 23 words together — click any to highlight and discuss</p>
+        </div>
+        <div class="act-card" onclick="launch('defs')">
+            <div class="step-num">Step 2</div>
+            <span class="icon">📖</span>
+            <h3>Definitions</h3>
+            <p>Read the description — class guesses, teacher reveals</p>
+        </div>
+        <div class="act-card" onclick="launch('opposites')">
+            <div class="step-num">Step 3</div>
+            <span class="icon">🔄</span>
+            <h3>Opposites</h3>
+            <p>Show a word — class calls out the opposite</p>
+        </div>
+        <div class="act-card" onclick="launch('wordsort')">
+            <div class="step-num">Step 4</div>
+            <span class="icon">📦</span>
+            <h3>Positive or Negative?</h3>
+            <p>Class decides — some words spark good debates!</p>
+        </div>
+    </div>
+    <p style="margin-top:44px;font-size:13px;color:#475569">Use + / − buttons to keep team scores on the board</p>
+</div>
+
+<!-- ═══ VOCAB REVIEW SCREEN ═══ -->
+<div id="vocab-screen" class="screen">
+    <div class="topbar">
+        <div class="team team-a">
+            <span class="team-label">Team A</span>
+            <button class="sc-btn" onclick="pts('a',-1)">−</button>
+            <span class="pts" id="pts-a">0</span>
+            <button class="sc-btn" onclick="pts('a',1)">+</button>
+        </div>
+        <span class="topbar-title">📋 Vocab Review</span>
+        <div style="display:flex;align-items:center;gap:10px">
+            <button class="back-btn" onclick="goHome()">← Home</button>
+            <div class="team team-b">
+                <button class="sc-btn" onclick="pts('b',-1)">−</button>
+                <span class="pts" id="pts-b">0</span>
+                <button class="sc-btn" onclick="pts('b',1)">+</button>
+                <span class="team-label">Team B</span>
+            </div>
+        </div>
+    </div>
+    <div class="stage" id="vocab-stage"></div>
+</div>
+
+<!-- ═══ DEFINITIONS SCREEN ═══ -->
+<div id="defs-screen" class="screen">
+    <div class="topbar">
+        <div class="team team-a">
+            <span class="team-label">Team A</span>
+            <button class="sc-btn" onclick="pts('a',-1)">−</button>
+            <span class="pts" id="pts-a2">0</span>
+            <button class="sc-btn" onclick="pts('a',1)">+</button>
+        </div>
+        <span class="topbar-title">📖 Definitions</span>
+        <div style="display:flex;align-items:center;gap:10px">
+            <button class="back-btn" onclick="goHome()">← Home</button>
+            <div class="team team-b">
+                <button class="sc-btn" onclick="pts('b',-1)">−</button>
+                <span class="pts" id="pts-b2">0</span>
+                <button class="sc-btn" onclick="pts('b',1)">+</button>
+                <span class="team-label">Team B</span>
+            </div>
+        </div>
+    </div>
+    <div class="stage" id="defs-stage"></div>
+</div>
+
+<!-- ═══ OPPOSITES SCREEN ═══ -->
+<div id="opposites-screen" class="screen">
+    <div class="topbar">
+        <div class="team team-a">
+            <span class="team-label">Team A</span>
+            <button class="sc-btn" onclick="pts('a',-1)">−</button>
+            <span class="pts" id="pts-a3">0</span>
+            <button class="sc-btn" onclick="pts('a',1)">+</button>
+        </div>
+        <span class="topbar-title">🔄 Opposites</span>
+        <div style="display:flex;align-items:center;gap:10px">
+            <button class="back-btn" onclick="goHome()">← Home</button>
+            <div class="team team-b">
+                <button class="sc-btn" onclick="pts('b',-1)">−</button>
+                <span class="pts" id="pts-b3">0</span>
+                <button class="sc-btn" onclick="pts('b',1)">+</button>
+                <span class="team-label">Team B</span>
+            </div>
+        </div>
+    </div>
+    <div class="stage" id="opposites-stage"></div>
+</div>
+
+<!-- ═══ WORD SORT SCREEN ═══ -->
+<div id="wordsort-screen" class="screen">
+    <div class="topbar">
+        <div class="team team-a">
+            <span class="team-label">Team A</span>
+            <button class="sc-btn" onclick="pts('a',-1)">−</button>
+            <span class="pts" id="pts-a4">0</span>
+            <button class="sc-btn" onclick="pts('a',1)">+</button>
+        </div>
+        <span class="topbar-title">📦 Positive or Negative?</span>
+        <div style="display:flex;align-items:center;gap:10px">
+            <button class="back-btn" onclick="goHome()">← Home</button>
+            <div class="team team-b">
+                <button class="sc-btn" onclick="pts('b',-1)">−</button>
+                <span class="pts" id="pts-b4">0</span>
+                <button class="sc-btn" onclick="pts('b',1)">+</button>
+                <span class="team-label">Team B</span>
+            </div>
+        </div>
+    </div>
+    <div class="stage" id="wordsort-stage"></div>
+</div>
+
+<script>
+// ─── SCORES ──────────────────────────────────────
+const scores={a:0,b:0};
+function pts(t,d){
+    scores[t]=Math.max(0,scores[t]+d);
+    document.querySelectorAll(`[id^="pts-${t}"]`).forEach(el=>el.textContent=scores[t]);
+}
+
+// ─── NAV ─────────────────────────────────────────
+function goHome(){
+    document.getElementById('home').style.display='flex';
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+}
+function launch(name){
+    document.getElementById('home').style.display='none';
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+    document.getElementById(name+'-screen').classList.add('on');
+    ({vocab:initVocab,defs:initDefs,opposites:initOpp,wordsort:initWS})[name]();
+}
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+
+// ─── DATA ────────────────────────────────────────
+const ALL_WORDS=[
+    {w:'generous',    def:'This person loves sharing and always gives a lot to others 🎁'},
+    {w:'nice',        def:'This person is pleasant and enjoyable to be around 😀'},
+    {w:'friendly',    def:'This person is easy to talk to and nice to everyone 😊'},
+    {w:'fun-loving',  def:'This person always loves having fun and entertainment 🎊'},
+    {w:'kind',        def:'This person cares about others and always tries to help ❤️'},
+    {w:'brave',       def:'This person is not afraid to do difficult or scary things 🦁'},
+    {w:'weak',        def:'This person lacks strength or confidence 😔'},
+    {w:'shy',         def:'This person feels nervous or uncomfortable with new people 😳'},
+    {w:'confident',   def:'This person believes in themselves and their abilities 💪'},
+    {w:'funny',       def:'This person makes everyone laugh 😂'},
+    {w:'outgoing',    def:'This person loves talking to people and is very social 🎉'},
+    {w:'lazy',        def:'This person does not like working hard or doing much 😴'},
+    {w:'hard-working',def:'This person always works hard and puts in their best effort 📚'},
+    {w:'athletic',    def:'This person is great at sports and loves being active 🏃'},
+    {w:'adventurous', def:'This person loves trying new and exciting things 🗺️'},
+    {w:'honest',      def:'This person always tells the truth, even when it is difficult 🤝'},
+    {w:'creative',    def:'This person has amazing new ideas and is great at art and writing 🎨'},
+    {w:'patient',     def:'This person can wait calmly without getting angry or frustrated ⏳'},
+    {w:'stubborn',    def:'This person never changes their mind, even when they are wrong 🤦'},
+    {w:'serious',     def:'This person does not joke around much — they focus on important things 🤔'},
+    {w:'cheerful',    def:'This person is always happy and in a really good mood ☀️'},
+    {w:'reliable',    def:'You can always count on this person — they keep their promises ✅'},
+    {w:'bossy',       def:'This person always tells other people what to do 👆'},
+];
+
+const DEFINITIONS=[
+    {word:'generous',    def:'This person loves sharing — they always give a lot to others.',       opts:['generous','selfish','kind','friendly']},
+    {word:'brave',       def:'This person is not afraid to do difficult or scary things.',          opts:['brave','confident','adventurous','strong']},
+    {word:'lazy',        def:'This person does not like working hard or doing very much at all.',   opts:['lazy','shy','weak','serious']},
+    {word:'cheerful',    def:'This person is always happy and in a really good mood.',              opts:['cheerful','friendly','funny','outgoing']},
+    {word:'reliable',    def:'You can always count on this person — they never let you down.',      opts:['reliable','honest','patient','kind']},
+    {word:'stubborn',    def:'This person never changes their mind, even when they are wrong.',     opts:['stubborn','confident','bossy','serious']},
+    {word:'creative',    def:'This person has amazing new ideas and is great at art and writing.',  opts:['creative','adventurous','hard-working','funny']},
+    {word:'patient',     def:'This person can wait calmly and never gets angry or frustrated.',     opts:['patient','serious','reliable','shy']},
+    {word:'outgoing',    def:'This person loves talking to people and is very social.',             opts:['outgoing','friendly','confident','fun-loving']},
+    {word:'athletic',    def:'This person is great at sports and loves being active.',              opts:['athletic','adventurous','hard-working','brave']},
+    {word:'honest',      def:'This person always tells the truth, even when it is difficult.',      opts:['honest','reliable','kind','serious']},
+    {word:'shy',         def:'This person feels nervous or uncomfortable around new people.',       opts:['shy','weak','serious','quiet']},
+];
+
+const OPPOSITES=[
+    {left:'lazy',       right:'hard-working'},
+    {left:'outgoing',   right:'shy'},
+    {left:'confident',  right:'weak'},
+    {left:'funny',      right:'serious'},
+    {left:'brave',      right:'cowardly'},
+    {left:'generous',   right:'selfish'},
+    {left:'patient',    right:'stubborn'},
+    {left:'kind',       right:'mean'},
+    {left:'friendly',   right:'unfriendly'},
+    {left:'honest',     right:'dishonest'},
+];
+
+const WS_WORDS=[
+    {w:'generous',    cat:'positive'},
+    {w:'friendly',    cat:'positive'},
+    {w:'kind',        cat:'positive'},
+    {w:'brave',       cat:'positive'},
+    {w:'confident',   cat:'positive'},
+    {w:'funny',       cat:'positive'},
+    {w:'hard-working',cat:'positive'},
+    {w:'honest',      cat:'positive'},
+    {w:'cheerful',    cat:'positive'},
+    {w:'creative',    cat:'positive'},
+    {w:'reliable',    cat:'positive'},
+    {w:'adventurous', cat:'positive'},
+    {w:'outgoing',    cat:'positive'},
+    {w:'lazy',        cat:'negative'},
+    {w:'stubborn',    cat:'negative'},
+    {w:'bossy',       cat:'negative'},
+    {w:'weak',        cat:'negative'},
+    {w:'shy',         cat:'neutral', note:'Is being shy always a bad thing?'},
+    {w:'serious',     cat:'neutral', note:'Is being serious sometimes useful?'},
+];
+
+// ─── 1. VOCAB REVIEW ─────────────────────────────
+let V={active:null};
+
+function initVocab(){ V.active=null; drawVocab(); }
+
+function drawVocab(){
+    const el=document.getElementById('vocab-stage');
+    const a=V.active;
+    el.innerHTML=`
+        <p class="prog" style="margin-bottom:22px">Click any word to highlight it and see its meaning</p>
+        <div class="vocab-grid">
+            ${ALL_WORDS.map(item=>`
+                <div class="vocab-chip ${a===item.w?'lit':a?'dimmed':''}"
+                     onclick="toggleVocab('${item.w}')">${item.w}</div>
+            `).join('')}
+        </div>
+        ${a?`<div class="vocab-def">
+                <div class="vd-word">${a}</div>
+                <div class="vd-text">${ALL_WORDS.find(x=>x.w===a).def}</div>
+             </div>`:''}
+        ${a?`<div class="ctrls" style="margin-top:20px">
+                <button class="ctrl ctrl-ghost" onclick="V.active=null;drawVocab()">Show All</button>
+             </div>`:''}`;
+}
+
+function toggleVocab(w){ V.active=V.active===w?null:w; drawVocab(); }
+
+// ─── 2. DEFINITIONS ──────────────────────────────
+let D={qs:[],cur:0,chosen:null,shuffledOpts:[]};
+
+function initDefs(){ D={qs:shuffle(DEFINITIONS),cur:0,chosen:null,shuffledOpts:[]}; drawDefs(); }
+
+function drawDefs(){
+    const el=document.getElementById('defs-stage');
+    if(D.cur>=D.qs.length){
+        el.innerHTML=`<div class="done-card">
+            <span class="big">🎉</span>
+            <h2>All definitions done!</h2>
+            <p>Move on to Opposites next!</p>
+            <div class="ctrls">
+                <button class="ctrl ctrl-red" onclick="initDefs()">🔄 Play Again</button>
+                <button class="ctrl ctrl-teal" onclick="goHome()">← Menu</button>
+            </div></div>`; return;
+    }
+    const q=D.qs[D.cur];
+    if(!D.chosen && D.shuffledOpts.length===0) D.shuffledOpts=shuffle(q.opts);
+    const opts=D.shuffledOpts;
+    const chosen=D.chosen;
+    const correct=chosen===q.word;
+    el.innerHTML=`
+        <p class="prog">Question ${D.cur+1} of ${D.qs.length}</p>
+        <p class="question-text">"${q.def}"</p>
+        <div class="opts">
+            ${opts.map(o=>{
+                let cls='';
+                if(chosen){
+                    if(o===q.word) cls='correct';
+                    else if(o===chosen) cls='wrong';
+                    else cls='fade';
+                }
+                return `<div class="opt ${cls}" ${!chosen?`onclick="pickDef('${o}')"`:''}>${o}</div>`;
+            }).join('')}
+        </div>
+        ${chosen?`<div class="ctrls" style="margin-top:6px">
+            <button class="ctrl ctrl-teal" onclick="D.cur++;D.chosen=null;D.shuffledOpts=[];drawDefs()">Next →</button>
+        </div>`:''}`;
+}
+
+function pickDef(o){
+    if(D.chosen) return;
+    D.chosen=o;
+    drawDefs();
+}
+
+// ─── 3. OPPOSITES — side by side options ─────────
+let O={pairs:[],cur:0,chosen:null,shuffledOpts:[],done:[]};
+
+function initOpp(){ O={pairs:shuffle(OPPOSITES),cur:0,chosen:null,shuffledOpts:[],done:[]}; drawOpp(); }
+
+function drawOpp(){
+    const el=document.getElementById('opposites-stage');
+    if(O.cur>=O.pairs.length){
+        el.innerHTML=`<div class="done-card">
+            <span class="big">🔄</span>
+            <h2>All ${O.pairs.length} pairs done!</h2>
+            <p>Move on to the Word Sort next!</p>
+            <div class="ctrls">
+                <button class="ctrl ctrl-red"  onclick="initOpp()">🔄 Play Again</button>
+                <button class="ctrl ctrl-teal" onclick="goHome()">← Menu</button>
+            </div></div>`; return;
+    }
+    const p=O.pairs[O.cur];
+    // Build options: correct + 3 random wrong answers from other pair words
+    if(!O.chosen && O.shuffledOpts.length===0){
+        const others=OPPOSITES.filter((_,i)=>i!==O.cur).flatMap(x=>[x.left,x.right]);
+        O.shuffledOpts=shuffle([p.right,...shuffle(others).slice(0,3)]);
+    }
+    const opts=O.shuffledOpts;
+    const chosen=O.chosen;
+    el.innerHTML=`
+        <p class="prog">Pair ${O.cur+1} of ${O.pairs.length}</p>
+        <div class="opp-layout">
+            <div class="opp-left-panel">
+                <div class="opp-word-big">${p.left}</div>
+                <div class="opp-sub">What is the opposite?</div>
+            </div>
+            <div class="opp-right-panel">
+                ${opts.map(o=>{
+                    let cls='';
+                    if(chosen){ cls = o===p.right ? 'correct' : o===chosen ? 'wrong' : 'fade'; }
+                    return `<div class="opp-opt ${cls}" ${!chosen?`onclick="pickOpp('${o}')"`:'disabled'}>${o}</div>`;
+                }).join('')}
+            </div>
+        </div>
+        ${chosen?`<div class="ctrls" style="margin-top:16px">
+            <button class="ctrl ctrl-teal" onclick="O.done.push(O.pairs[O.cur]);O.cur++;O.chosen=null;O.shuffledOpts=[];drawOpp()">Next →</button>
+        </div>`:''}
+        ${O.done.length>0?`<div class="opp-done-pairs">
+            ${O.done.map(p=>`<span class="opp-pair-tag"><span class="l">${p.left}</span> ↔ <span class="r">${p.right}</span></span>`).join('')}
+        </div>`:''}`;
+}
+
+function pickOpp(o){ if(O.chosen) return; O.chosen=o; drawOpp(); }
+
+// ─── 4. WORD SORT — drag to buckets ──────────────
+let W={bank:[],placed:{positive:[],negative:[],neutral:[]},confirmed:[],checked:false};
+
+function initWS(){
+    W={bank:shuffle(WS_WORDS.map(x=>x.w)),placed:{positive:[],negative:[],neutral:[]},confirmed:[],checked:false};
+    drawWS();
+}
+
+function drawWS(){
+    const el=document.getElementById('wordsort-stage');
+    const {bank,placed,confirmed,checked}=W;
+    const allPlaced=bank.length===0;
+
+    el.innerHTML=`
+        <p class="prog">${allPlaced?'All placed — click Check Answers!':'Drag each word into the correct bucket'}</p>
+        <div class="ws-bank" id="ws-bank">
+            ${bank.map(w=>`
+                <div class="ws-chip" draggable="true" id="wc-${w}"
+                    ondragstart="wsDragStart(event,'${w}')"
+                    ondragend="wsDragEnd(event)">${w}</div>
+            `).join('')}
+        </div>
+        <div class="ws-buckets">
+            ${['positive','negative','neutral'].map(cat=>{
+                const label=cat==='positive'?'😊 Positive':cat==='negative'?'😤 Negative':'😐 Neutral';
+                return `<div class="ws-bucket ${cat.slice(0,3)}" id="bucket-${cat}"
+                    ondragover="event.preventDefault();this.classList.add('drag-over')"
+                    ondragleave="this.classList.remove('drag-over')"
+                    ondrop="wsDrop(event,'${cat}')">
+                    <h4>${label}</h4>
+                    <div class="chips">
+                        ${placed[cat].map(w=>{
+                            const state=checked?(confirmed.includes(w)?'correct-chip':checked?'wrong-chip':''):'';
+                            return `<div class="ws-chip ${state}" ${!confirmed.includes(w)?`draggable="true" ondragstart="wsMoveDrag(event,'${w}','${cat}')" ondragend="wsDragEnd(event)"`:''}>${w}</div>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+            }).join('')}
+        </div>
+        <div class="ctrls">
+            ${allPlaced&&!checked
+                ?`<button class="ctrl ctrl-red" onclick="wsCheck()">✅ Check Answers</button>`
+                :checked
+                ?`<button class="ctrl ctrl-teal" onclick="initWS()">🔄 Play Again</button>
+                  <button class="ctrl ctrl-ghost" onclick="goHome()">← Menu</button>`
+                :`<button class="ctrl ctrl-ghost" style="opacity:.4;cursor:default">Place all words first…</button>`
+            }
+        </div>
+        ${checked&&W.bank.length>0?`<p style="font-size:14px;color:#f87171;margin-top:8px;font-weight:700">
+            ↑ ${W.bank.length} word${W.bank.length>1?'s':''} need${W.bank.length===1?'s':''} moving — drag them to the right bucket!
+        </p>`:''}`;
+}
+
+let wsDragging=null, wsDragFrom=null;
+
+function wsDragStart(e,w){ wsDragging=w; wsDragFrom='bank'; e.currentTarget.classList.add('dragging'); }
+function wsMoveDrag(e,w,from){ wsDragging=w; wsDragFrom=from; e.currentTarget.classList.add('dragging'); }
+function wsDragEnd(e){ e.currentTarget.classList.remove('dragging'); wsDragging=null; wsDragFrom=null; }
+
+function wsDrop(e,cat){
+    e.preventDefault();
+    document.getElementById('bucket-'+cat)?.classList.remove('drag-over');
+    if(!wsDragging) return;
+    const w=wsDragging;
+    // remove from wherever it was
+    if(wsDragFrom==='bank'){
+        W.bank=W.bank.filter(x=>x!==w);
+    } else {
+        W.placed[wsDragFrom]=W.placed[wsDragFrom].filter(x=>x!==w);
+    }
+    // add to new bucket (avoid duplicates)
+    if(!W.placed[cat].includes(w)) W.placed[cat].push(w);
+    W.checked=false;
+    drawWS();
+}
+
+function wsCheck(){
+    const {placed}=W;
+    const wrong=[];
+    W.confirmed=[];
+    for(const cat of ['positive','negative','neutral']){
+        for(const w of placed[cat]){
+            const correct=WS_WORDS.find(x=>x.w===w)?.cat;
+            if(correct===cat||correct==='neutral'&&cat==='neutral') W.confirmed.push(w);
+            else wrong.push({w,from:cat});
+        }
+    }
+    // send wrong ones back to bank
+    for(const {w,from} of wrong){
+        W.placed[from]=W.placed[from].filter(x=>x!==w);
+        W.bank.push(w);
+    }
+    W.checked=true;
+    if(W.bank.length===0){
+        // all correct — show celebration
+        document.getElementById('wordsort-stage').innerHTML=`<div class="done-card">
+            <span class="big">🎊</span>
+            <h2>All words sorted correctly!</h2>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;width:100%;max-width:760px;margin:16px auto">
+                ${['positive','negative','neutral'].map(cat=>{
+                    const label=cat==='positive'?'😊 Positive':cat==='negative'?'😤 Negative':'😐 Neutral';
+                    const col=cat==='pos'?'pos':cat==='neg'?'neg':cat.slice(0,3);
+                    return `<div class="ws-bucket ${cat.slice(0,3)}" style="min-height:auto">
+                        <h4>${label}</h4>
+                        <div class="chips">${W.placed[cat].map(w=>`<div class="ws-chip correct-chip">${w}</div>`).join('')}</div>
+                    </div>`;
+                }).join('')}
+            </div>
+            <div class="ctrls"><button class="ctrl ctrl-red" onclick="initWS()">🔄 Play Again</button>
+            <button class="ctrl ctrl-ghost" onclick="goHome()">← Menu</button></div>
+        </div>`;
+        return;
+    }
+    drawWS();
+}
+</script>
+</body>
+</html>

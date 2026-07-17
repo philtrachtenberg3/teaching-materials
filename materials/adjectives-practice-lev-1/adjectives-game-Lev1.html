@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adjectives Adventure! ✨ - Intermediate 1 English</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Nunito', sans-serif; }
+        .card-flip { transition: transform 0.3s ease; }
+        .card-flip:hover { transform: scale(1.05); }
+        [draggable] { cursor: grab; }
+        [draggable]:active { cursor: grabbing; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // All adjectives data
+        const opposites = [
+            ["boring", "interesting"],
+            ["tiny", "huge"],
+            ["quick", "slow"],
+            ["polite", "rude"],
+            ["thin", "thick"],
+            ["normal", "unique"],
+            ["horrible", "lovely"],
+            ["old-fashioned", "trendy"],
+            ["generous", "selfish"],
+            ["hardworking", "lazy"],
+            ["easygoing", "strict"],
+            ["optimistic", "pessimistic"]
+        ];
+
+        const standaloneAdjectives = [
+            "nervous", "anxious", "shy", "angry", "honest", 
+            "intelligent", "romantic", "dynamic", "careful", "impolite", "disrespectful"
+        ];
+
+        const allAdjectives = [...opposites.flat(), ...standaloneAdjectives];
+
+        // Emoji hints for adjectives
+        const adjectiveEmojis = {
+            boring: "😴", interesting: "🤩", tiny: "🐜", huge: "🐘",
+            quick: "⚡", slow: "🐢", polite: "🎩", rude: "😤",
+            thin: "📏", thick: "📚", normal: "😐", unique: "⭐",
+            horrible: "👎", lovely: "💖", "old-fashioned": "👴", trendy: "😎",
+            generous: "🎁", selfish: "🙅", hardworking: "💪", lazy: "🛋️",
+            easygoing: "😌", strict: "👨‍⚖️", optimistic: "☀️", pessimistic: "🌧️",
+            nervous: "😰", anxious: "😟", shy: "🙈", angry: "😠",
+            honest: "✋", intelligent: "🧠", romantic: "💕", dynamic: "🚀",
+            careful: "🔍", impolite: "🙄", disrespectful: "💢"
+        };
+
+        // Categorization answers
+        const categories = {
+            positive: ["interesting", "polite", "unique", "lovely", "trendy", "generous", "hardworking", "optimistic", "honest", "intelligent", "dynamic", "careful"],
+            negative: ["boring", "rude", "horrible", "selfish", "lazy", "pessimistic", "angry", "impolite", "disrespectful"],
+            neutral: ["tiny", "huge", "quick", "slow", "thin", "thick", "normal", "old-fashioned", "strict", "nervous", "anxious", "shy", "romantic", "easygoing"]
+        };
+
+        // Picture/scenario matching data
+        const scenarios = [
+            { image: "😴💤", description: "Someone yawning during a long meeting", answer: "boring", options: ["boring", "interesting", "exciting", "dynamic"] },
+            { image: "🧠💡", description: "A student who always gets top marks", answer: "intelligent", options: ["lazy", "intelligent", "nervous", "slow"] },
+            { image: "👴📻", description: "Grandpa's style from the 1950s", answer: "old-fashioned", options: ["trendy", "old-fashioned", "unique", "normal"] },
+            { image: "🎁💝", description: "Someone who always shares and gives gifts", answer: "generous", options: ["selfish", "generous", "careful", "strict"] },
+            { image: "😠👊", description: "A person shouting because something went wrong", answer: "angry", options: ["shy", "easygoing", "angry", "nervous"] },
+            { image: "🙈😳", description: "Someone who hides when meeting new people", answer: "shy", options: ["dynamic", "shy", "rude", "optimistic"] },
+            { image: "🐢🦥", description: "Taking forever to finish homework", answer: "slow", options: ["quick", "slow", "hardworking", "careful"] },
+            { image: "💪📚", description: "Studies every day and never gives up", answer: "hardworking", options: ["lazy", "hardworking", "boring", "strict"] },
+            { image: "🎩🚪", description: "Always says 'please' and 'thank you'", answer: "polite", options: ["rude", "polite", "shy", "normal"] },
+            { image: "⭐✨", description: "Someone who dresses differently from everyone else", answer: "unique", options: ["normal", "unique", "trendy", "careful"] },
+            { image: "☀️😊", description: "Always thinks good things will happen", answer: "optimistic", options: ["pessimistic", "optimistic", "nervous", "anxious"] },
+            { image: "🛋️📱", description: "Prefers sleeping to doing any work", answer: "lazy", options: ["hardworking", "lazy", "dynamic", "careful"] },
+        ];
+
+        // Shuffle function
+        const shuffleArray = (array) => {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        };
+
+        // Icons as simple SVG components
+        const IconStar = () => (
+            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+        );
+        
+        const IconCheck = () => (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/>
+            </svg>
+        );
+        
+        const IconX = () => (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        );
+        
+        const IconRotate = () => (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+        );
+        
+        const IconChevronRight = () => (
+            <svg className="w-5 h-5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/>
+            </svg>
+        );
+        
+        const IconSparkles = () => (
+            <svg className="w-10 h-10" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z"/>
+            </svg>
+        );
+
+        // Navigation component
+        const Navigation = ({ currentScreen, setCurrentScreen }) => {
+            const screens = [
+                { id: 'intro', label: 'Learn', icon: '📚' },
+                { id: 'pictures', label: 'Match Pictures', icon: '🧠' },
+                { id: 'memory', label: 'Memory Game', icon: '🎮' },
+                { id: 'sorting', label: 'Sort', icon: '📊' }
+            ];
+            
+            return (
+                <div className="flex justify-center gap-2 mb-6 flex-wrap">
+                    {screens.map(({ id, label, icon }) => (
+                        <button
+                            key={id}
+                            onClick={() => setCurrentScreen(id)}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-full font-semibold transition-all ${
+                                currentScreen === id 
+                                    ? 'bg-indigo-600 text-white shadow-lg scale-105' 
+                                    : 'bg-white text-gray-600 hover:bg-indigo-100'
+                            }`}
+                        >
+                            <span>{icon}</span>
+                            <span className="hidden sm:inline">{label}</span>
+                        </button>
+                    ))}
+                </div>
+            );
+        };
+
+        // Intro Screen
+        const IntroScreen = ({ onNext }) => {
+            const [revealedWords, setRevealedWords] = useState([]);
+            const [showAll, setShowAll] = useState(false);
+            
+            useEffect(() => {
+                if (!showAll) {
+                    const interval = setInterval(() => {
+                        setRevealedWords(prev => {
+                            if (prev.length >= allAdjectives.length) {
+                                clearInterval(interval);
+                                return prev;
+                            }
+                            return [...prev, allAdjectives[prev.length]];
+                        });
+                    }, 150);
+                    return () => clearInterval(interval);
+                }
+            }, [showAll]);
+            
+            const handleShowAll = () => {
+                setShowAll(true);
+                setRevealedWords(allAdjectives);
+            };
+            
+            return (
+                <div className="text-center">
+                    <h2 className="text-3xl font-bold text-indigo-700 mb-2">Learn the Adjectives! 📚</h2>
+                    <p className="text-gray-600 mb-6">These are the words we'll practice today. Can you guess what they mean from the emojis?</p>
+                    
+                    <div className="flex flex-wrap justify-center gap-3 mb-8 max-w-4xl mx-auto">
+                        {allAdjectives.map((word, index) => (
+                            <div
+                                key={word}
+                                className={`px-4 py-2 rounded-xl font-semibold transition-all duration-300 ${
+                                    revealedWords.includes(word)
+                                        ? 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white scale-100 opacity-100'
+                                        : 'bg-gray-200 text-transparent scale-90 opacity-0'
+                                }`}
+                            >
+                                <span className="mr-2">{adjectiveEmojis[word]}</span>
+                                {word}
+                            </div>
+                        ))}
+                    </div>
+                    
+                    {!showAll && revealedWords.length < allAdjectives.length && (
+                        <button
+                            onClick={handleShowAll}
+                            className="mb-6 px-6 py-2 bg-gray-200 hover:bg-gray-300 rounded-full text-gray-700 transition-colors font-semibold"
+                        >
+                            Show all words
+                        </button>
+                    )}
+                    
+                    {revealedWords.length === allAdjectives.length && (
+                        <div className="space-y-4">
+                            <div className="p-4 bg-indigo-50 rounded-xl max-w-2xl mx-auto">
+                                <h3 className="font-bold text-indigo-700 mb-2">💡 Did you notice?</h3>
+                                <p className="text-gray-700">Many of these words have <strong>opposites</strong>! For example:</p>
+                                <div className="flex flex-wrap justify-center gap-2 mt-3">
+                                    {opposites.slice(0, 4).map(([a, b]) => (
+                                        <span key={a} className="px-3 py-1 bg-white rounded-full text-sm">
+                                            {adjectiveEmojis[a]} {a} ↔ {b} {adjectiveEmojis[b]}
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                            
+                            <button
+                                onClick={onNext}
+                                className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-full font-bold text-lg hover:scale-105 transition-transform shadow-lg"
+                            >
+                                Start Practice! <IconChevronRight />
+                            </button>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // Picture Matching Screen
+        const PicturesScreen = ({ onNext }) => {
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [score, setScore] = useState(0);
+            const [answered, setAnswered] = useState(false);
+            const [selectedAnswer, setSelectedAnswer] = useState(null);
+            const [shuffledScenarios] = useState(() => shuffleArray(scenarios));
+            
+            const current = shuffledScenarios[currentIndex];
+            const isCorrect = selectedAnswer === current.answer;
+            
+            const handleAnswer = (answer) => {
+                if (answered) return;
+                setSelectedAnswer(answer);
+                setAnswered(true);
+                if (answer === current.answer) {
+                    setScore(prev => prev + 1);
+                }
+            };
+            
+            const handleNext = () => {
+                if (currentIndex < shuffledScenarios.length - 1) {
+                    setCurrentIndex(prev => prev + 1);
+                    setAnswered(false);
+                    setSelectedAnswer(null);
+                }
+            };
+            
+            const isComplete = currentIndex === shuffledScenarios.length - 1 && answered;
+            
+            return (
+                <div className="text-center max-w-2xl mx-auto">
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-2xl font-bold text-indigo-700">Match the Picture! 🖼️</h2>
+                        <div className="flex items-center gap-2 bg-yellow-100 px-4 py-2 rounded-full">
+                            <span className="text-yellow-500"><IconStar /></span>
+                            <span className="font-bold text-yellow-700">{score}/{shuffledScenarios.length}</span>
+                        </div>
+                    </div>
+                    
+                    <div className="bg-white rounded-2xl shadow-lg p-8 mb-6">
+                        <div className="text-8xl mb-4">{current.image}</div>
+                        <p className="text-xl text-gray-700 mb-6">"{current.description}"</p>
+                        
+                        <div className="grid grid-cols-2 gap-3">
+                            {current.options.map(option => (
+                                <button
+                                    key={option}
+                                    onClick={() => handleAnswer(option)}
+                                    disabled={answered}
+                                    className={`px-6 py-4 rounded-xl font-bold text-lg transition-all ${
+                                        answered
+                                            ? option === current.answer
+                                                ? 'bg-green-500 text-white scale-105'
+                                                : option === selectedAnswer
+                                                    ? 'bg-red-400 text-white'
+                                                    : 'bg-gray-100 text-gray-400'
+                                            : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200 hover:scale-105'
+                                    }`}
+                                >
+                                    {adjectiveEmojis[option]} {option}
+                                </button>
+                            ))}
+                        </div>
+                        
+                        {answered && (
+                            <div className={`mt-6 p-4 rounded-xl ${isCorrect ? 'bg-green-100' : 'bg-red-100'}`}>
+                                {isCorrect ? (
+                                    <p className="text-green-700 font-bold flex items-center justify-center gap-2">
+                                        <IconCheck /> Correct! Well done! 🎉
+                                    </p>
+                                ) : (
+                                    <p className="text-red-700 font-bold flex items-center justify-center gap-2">
+                                        <IconX /> The answer was: <span className="text-green-600">{current.answer}</span>
+                                    </p>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                    
+                    <div className="flex justify-between items-center">
+                        <span className="text-gray-500">Question {currentIndex + 1} of {shuffledScenarios.length}</span>
+                        
+                        {answered && !isComplete && (
+                            <button
+                                onClick={handleNext}
+                                className="px-6 py-3 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors"
+                            >
+                                Next <IconChevronRight />
+                            </button>
+                        )}
+                        
+                        {isComplete && (
+                            <button
+                                onClick={onNext}
+                                className="px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-full font-bold hover:scale-105 transition-transform"
+                            >
+                                Continue to Memory Game! <IconChevronRight />
+                            </button>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // Memory Game Screen
+        const MemoryScreen = ({ onNext }) => {
+            const [cards, setCards] = useState([]);
+            const [flipped, setFlipped] = useState([]);
+            const [matched, setMatched] = useState([]);
+            const [moves, setMoves] = useState(0);
+            const [gameComplete, setGameComplete] = useState(false);
+            
+            const gamePairs = opposites.slice(0, 8);
+            
+            useEffect(() => {
+                initializeGame();
+            }, []);
+            
+            const initializeGame = () => {
+                const cardData = [];
+                gamePairs.forEach(([word1, word2], pairIndex) => {
+                    cardData.push({ id: pairIndex * 2, word: word1, pairId: pairIndex });
+                    cardData.push({ id: pairIndex * 2 + 1, word: word2, pairId: pairIndex });
+                });
+                setCards(shuffleArray(cardData));
+                setFlipped([]);
+                setMatched([]);
+                setMoves(0);
+                setGameComplete(false);
+            };
+            
+            const handleCardClick = (cardId) => {
+                if (flipped.length === 2) return;
+                if (flipped.includes(cardId)) return;
+                if (matched.includes(cardId)) return;
+                
+                const newFlipped = [...flipped, cardId];
+                setFlipped(newFlipped);
+                
+                if (newFlipped.length === 2) {
+                    setMoves(prev => prev + 1);
+                    const [first, second] = newFlipped;
+                    const card1 = cards.find(c => c.id === first);
+                    const card2 = cards.find(c => c.id === second);
+                    
+                    if (card1.pairId === card2.pairId) {
+                        setTimeout(() => {
+                            setMatched(prev => [...prev, first, second]);
+                            setFlipped([]);
+                            if (matched.length + 2 === cards.length) {
+                                setGameComplete(true);
+                            }
+                        }, 500);
+                    } else {
+                        setTimeout(() => {
+                            setFlipped([]);
+                        }, 1000);
+                    }
+                }
+            };
+            
+            const isFlipped = (cardId) => flipped.includes(cardId);
+            const isMatched = (cardId) => matched.includes(cardId);
+            
+            return (
+                <div className="text-center">
+                    <div className="flex justify-between items-center mb-6 max-w-3xl mx-auto">
+                        <h2 className="text-2xl font-bold text-indigo-700">Memory Game: Find the Opposites! 🎴</h2>
+                        <div className="flex items-center gap-4">
+                            <span className="bg-indigo-100 px-4 py-2 rounded-full text-indigo-700 font-bold">
+                                Moves: {moves}
+                            </span>
+                            <button
+                                onClick={initializeGame}
+                                className="p-2 bg-gray-200 rounded-full hover:bg-gray-300 transition-colors"
+                                title="Restart"
+                            >
+                                <IconRotate />
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <p className="text-gray-600 mb-6">Flip two cards. If they are opposites, they stay revealed!</p>
+                    
+                    <div className="grid grid-cols-4 gap-3 max-w-2xl mx-auto mb-6">
+                        {cards.map(card => (
+                            <button
+                                key={card.id}
+                                onClick={() => handleCardClick(card.id)}
+                                disabled={isMatched(card.id)}
+                                className={`aspect-square rounded-xl font-bold text-sm sm:text-base transition-all duration-300 card-flip ${
+                                    isMatched(card.id)
+                                        ? 'bg-green-500 text-white scale-95'
+                                        : isFlipped(card.id)
+                                            ? 'bg-indigo-600 text-white'
+                                            : 'bg-gradient-to-br from-indigo-400 to-purple-500 text-transparent hover:scale-105 cursor-pointer'
+                                }`}
+                            >
+                                {(isFlipped(card.id) || isMatched(card.id)) ? (
+                                    <div className="flex flex-col items-center justify-center h-full p-1">
+                                        <span className="text-2xl mb-1">{adjectiveEmojis[card.word]}</span>
+                                        <span className="leading-tight">{card.word}</span>
+                                    </div>
+                                ) : (
+                                    <div className="flex items-center justify-center h-full">
+                                        <span className="text-3xl">❓</span>
+                                    </div>
+                                )}
+                            </button>
+                        ))}
+                    </div>
+                    
+                    <div className="text-sm text-gray-500 mb-4">
+                        Matched: {matched.length / 2} / {gamePairs.length} pairs
+                    </div>
+                    
+                    {gameComplete && (
+                        <div className="bg-green-100 rounded-2xl p-6 max-w-md mx-auto mb-6">
+                            <div className="text-yellow-500 mx-auto mb-2 flex justify-center"><IconSparkles /></div>
+                            <h3 className="text-2xl font-bold text-green-700 mb-2">Congratulations! 🎉</h3>
+                            <p className="text-green-600">You found all the opposites in {moves} moves!</p>
+                            <button
+                                onClick={onNext}
+                                className="mt-4 px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-full font-bold hover:scale-105 transition-transform"
+                            >
+                                Continue to Sorting Game! <IconChevronRight />
+                            </button>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // Sorting Game Screen
+        const SortingScreen = () => {
+            const [words, setWords] = useState([]);
+            const [sorted, setSorted] = useState({ positive: [], negative: [], neutral: [] });
+            const [checked, setChecked] = useState(false);
+            const [results, setResults] = useState({ positive: [], negative: [], neutral: [] });
+            const [attempts, setAttempts] = useState(0);
+            const [complete, setComplete] = useState(false);
+            const [totalWords, setTotalWords] = useState(15);
+            const [correctCount, setCorrectCount] = useState(0);
+            
+            useEffect(() => {
+                initializeGame();
+            }, []);
+            
+            const initializeGame = () => {
+                const gameWords = shuffleArray(allAdjectives).slice(0, 15);
+                setWords(gameWords);
+                setTotalWords(15);
+                setSorted({ positive: [], negative: [], neutral: [] });
+                setResults({ positive: [], negative: [], neutral: [] });
+                setChecked(false);
+                setAttempts(0);
+                setComplete(false);
+                setCorrectCount(0);
+            };
+            
+            const handleDrop = (word, category) => {
+                if (checked) return;
+                
+                setWords(prev => prev.filter(w => w !== word));
+                
+                setSorted(prev => {
+                    const newSorted = { ...prev };
+                    Object.keys(newSorted).forEach(cat => {
+                        newSorted[cat] = newSorted[cat].filter(w => w !== word);
+                    });
+                    newSorted[category] = [...newSorted[category], word];
+                    return newSorted;
+                });
+            };
+            
+            const handleRemoveFromCategory = (word, category) => {
+                if (checked) return;
+                
+                setSorted(prev => ({
+                    ...prev,
+                    [category]: prev[category].filter(w => w !== word)
+                }));
+                setWords(prev => [...prev, word]);
+            };
+            
+            const checkAnswers = () => {
+                setAttempts(prev => prev + 1);
+                setChecked(true);
+                
+                const newResults = { positive: [], negative: [], neutral: [] };
+                const incorrectWords = [];
+                let correct = correctCount;
+                
+                Object.entries(sorted).forEach(([category, wordList]) => {
+                    wordList.forEach(word => {
+                        const correctCategory = Object.entries(categories).find(([cat, catWords]) => 
+                            catWords.includes(word)
+                        )?.[0];
+                        
+                        const isCorrect = correctCategory === category;
+                        
+                        if (isCorrect) {
+                            newResults[category].push({ word, isCorrect: true });
+                            correct++;
+                        } else {
+                            newResults[category].push({ word, isCorrect: false });
+                            incorrectWords.push(word);
+                        }
+                    });
+                });
+                
+                setResults(newResults);
+                setCorrectCount(correct);
+                
+                if (incorrectWords.length === 0) {
+                    setComplete(true);
+                }
+            };
+            
+            const tryAgain = () => {
+                const incorrectWords = [];
+                const newSorted = { positive: [], negative: [], neutral: [] };
+                
+                Object.entries(results).forEach(([category, wordList]) => {
+                    wordList.forEach(({ word, isCorrect }) => {
+                        if (isCorrect) {
+                            newSorted[category].push(word);
+                        } else {
+                            incorrectWords.push(word);
+                        }
+                    });
+                });
+                
+                setWords(incorrectWords);
+                setSorted(newSorted);
+                setResults({ positive: [], negative: [], neutral: [] });
+                setChecked(false);
+            };
+            
+            const allWordsSorted = words.length === 0 && 
+                (sorted.positive.length + sorted.negative.length + sorted.neutral.length) > 0;
+            
+            const CategoryBox = ({ category, label, color, items, resultItems }) => {
+                const displayItems = checked ? resultItems : items;
+                
+                return (
+                    <div 
+                        className={`rounded-2xl p-4 min-h-48 transition-all ${color} ${!checked ? 'border-2 border-dashed border-gray-400' : ''}`}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => {
+                            e.preventDefault();
+                            const word = e.dataTransfer.getData('word');
+                            if (word) handleDrop(word, category);
+                        }}
+                    >
+                        <h3 className="font-bold text-lg mb-3 text-center">{label}</h3>
+                        <div className="flex flex-wrap gap-2 justify-center">
+                            {checked ? (
+                                displayItems.map(({ word, isCorrect }) => (
+                                    <span
+                                        key={word}
+                                        className={`px-3 py-2 rounded-xl text-sm font-semibold flex items-center gap-1 ${
+                                            isCorrect 
+                                                ? 'bg-green-100 text-green-700 border-2 border-green-400' 
+                                                : 'bg-red-100 text-red-700 border-2 border-red-400'
+                                        }`}
+                                    >
+                                        {isCorrect ? <IconCheck /> : <IconX />}
+                                        {adjectiveEmojis[word]} {word}
+                                    </span>
+                                ))
+                            ) : (
+                                items.map(word => (
+                                    <span
+                                        key={word}
+                                        onClick={() => handleRemoveFromCategory(word, category)}
+                                        className="px-3 py-2 rounded-xl text-sm font-semibold bg-white/80 text-gray-700 
+                                            cursor-pointer hover:bg-red-100 hover:text-red-600 transition-colors
+                                            flex items-center gap-1"
+                                        title="Click to remove"
+                                    >
+                                        {adjectiveEmojis[word]} {word} ×
+                                    </span>
+                                ))
+                            )}
+                        </div>
+                        {!checked && items.length === 0 && (
+                            <p className="text-gray-500 text-sm mt-4 italic">Drag words here...</p>
+                        )}
+                    </div>
+                );
+            };
+            
+            return (
+                <div className="text-center">
+                    <div className="flex justify-between items-center mb-4 max-w-4xl mx-auto flex-wrap gap-2">
+                        <h2 className="text-2xl font-bold text-indigo-700">Sort the Adjectives! 📊</h2>
+                        <div className="flex items-center gap-3">
+                            {attempts > 0 && (
+                                <div className="bg-indigo-100 px-4 py-2 rounded-full text-indigo-700 font-semibold">
+                                    Attempt: {attempts}
+                                </div>
+                            )}
+                            <div className="bg-yellow-100 px-4 py-2 rounded-full flex items-center gap-2">
+                                <span className="text-yellow-500"><IconStar /></span>
+                                <span className="font-bold text-yellow-700">{correctCount}/{totalWords}</span>
+                            </div>
+                            <button
+                                onClick={initializeGame}
+                                className="p-2 bg-gray-200 rounded-full hover:bg-gray-300 transition-colors"
+                                title="Restart"
+                            >
+                                <IconRotate />
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <p className="text-gray-600 mb-4">
+                        {!checked 
+                            ? "Drag each adjective to the correct category, then click 'Check Answers'. Click a word to remove it."
+                            : "See your results below! Green = correct, Red = try again."
+                        }
+                    </p>
+                    
+                    {!checked && (
+                        <div className="bg-white/50 rounded-2xl p-4 mb-6 min-h-24 max-w-4xl mx-auto">
+                            <p className="text-sm text-gray-500 mb-3">
+                                {words.length > 0 ? `Words to sort: ${words.length} remaining` : '✓ All words placed! Click "Check Answers" below.'}
+                            </p>
+                            <div className="flex flex-wrap justify-center gap-3">
+                                {words.map(word => (
+                                    <div
+                                        key={word}
+                                        draggable
+                                        onDragStart={(e) => e.dataTransfer.setData('word', word)}
+                                        className="px-4 py-2 bg-white rounded-xl shadow-md cursor-grab hover:shadow-lg 
+                                            hover:scale-105 transition-all font-semibold text-gray-700 border-2 border-indigo-200"
+                                    >
+                                        {adjectiveEmojis[word]} {word}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto mb-6">
+                        <CategoryBox 
+                            category="positive" 
+                            label="👍 POSITIVE" 
+                            color="bg-green-200"
+                            items={sorted.positive}
+                            resultItems={results.positive}
+                        />
+                        <CategoryBox 
+                            category="negative" 
+                            label="👎 NEGATIVE" 
+                            color="bg-red-200"
+                            items={sorted.negative}
+                            resultItems={results.negative}
+                        />
+                        <CategoryBox 
+                            category="neutral" 
+                            label="🤷 NEUTRAL / IT DEPENDS" 
+                            color="bg-yellow-200"
+                            items={sorted.neutral}
+                            resultItems={results.neutral}
+                        />
+                    </div>
+                    
+                    {!checked && allWordsSorted && (
+                        <button
+                            onClick={checkAnswers}
+                            className="px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white 
+                                rounded-full font-bold text-lg hover:scale-105 transition-transform shadow-lg"
+                        >
+                            <span className="inline-block mr-2"><IconCheck /></span> Check Answers!
+                        </button>
+                    )}
+                    
+                    {checked && !complete && (
+                        <div className="space-y-4">
+                            <div className="bg-orange-100 rounded-xl p-4 max-w-md mx-auto">
+                                <p className="text-orange-700 font-semibold">
+                                    Some words need another try! The incorrect words will go back to the word bank.
+                                </p>
+                            </div>
+                            <button
+                                onClick={tryAgain}
+                                className="px-8 py-4 bg-gradient-to-r from-orange-500 to-red-500 text-white 
+                                    rounded-full font-bold text-lg hover:scale-105 transition-transform shadow-lg"
+                            >
+                                <span className="inline-block mr-2"><IconRotate /></span> Try Again with Incorrect Words
+                            </button>
+                        </div>
+                    )}
+                    
+                    {complete && (
+                        <div className="mt-4 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-2xl p-8 max-w-md mx-auto text-white">
+                            <div className="flex justify-center mb-2"><IconSparkles /></div>
+                            <h3 className="text-2xl font-bold mb-2">Amazing Work! 🎉</h3>
+                            <p className="text-lg">You got all {totalWords} words correct!</p>
+                            <p className="text-indigo-200 mt-1">
+                                {attempts === 1 ? 'Perfect on the first try!' : `Completed in ${attempts} attempts.`}
+                            </p>
+                            <p className="text-indigo-200 mt-4 text-sm">
+                                Remember: Some words like "strict" or "shy" can feel positive OR negative depending on the situation!
+                            </p>
+                            <button
+                                onClick={initializeGame}
+                                className="mt-4 px-6 py-3 bg-white text-indigo-600 rounded-full font-bold hover:scale-105 transition-transform"
+                            >
+                                Play Again! <span className="inline-block ml-2"><IconRotate /></span>
+                            </button>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // Main App
+        function AdjectivesGame() {
+            const [currentScreen, setCurrentScreen] = useState('intro');
+            
+            const navigateNext = () => {
+                const screens = ['intro', 'pictures', 'memory', 'sorting'];
+                const currentIndex = screens.indexOf(currentScreen);
+                if (currentIndex < screens.length - 1) {
+                    setCurrentScreen(screens[currentIndex + 1]);
+                }
+            };
+            
+            return (
+                <div className="min-h-screen bg-gradient-to-b from-indigo-100 via-purple-50 to-pink-100 p-4 sm:p-8">
+                    <div className="max-w-5xl mx-auto">
+                        <h1 className="text-4xl font-extrabold text-center mb-2 bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                            Adjectives Adventure! ✨
+                        </h1>
+                        <p className="text-center text-gray-600 mb-6">Learn personality and descriptive adjectives</p>
+                        
+                        <Navigation currentScreen={currentScreen} setCurrentScreen={setCurrentScreen} />
+                        
+                        <div className="bg-white/70 backdrop-blur-sm rounded-3xl shadow-xl p-6 sm:p-8">
+                            {currentScreen === 'intro' && <IntroScreen onNext={navigateNext} />}
+                            {currentScreen === 'pictures' && <PicturesScreen onNext={navigateNext} />}
+                            {currentScreen === 'memory' && <MemoryScreen onNext={navigateNext} />}
+                            {currentScreen === 'sorting' && <SortingScreen />}
+                        </div>
+                        
+                        <p className="text-center text-gray-400 text-sm mt-6">
+                            Intermediate 1 English - Adjectives Lesson
+                        </p>
+                    </div>
+                </div>
+            );
+        }
+
+        // Render the app
+        ReactDOM.createRoot(document.getElementById('root')).render(<AdjectivesGame />);
+    </script>
+</body>
+</html>

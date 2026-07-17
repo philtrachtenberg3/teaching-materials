@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modal Hot Seat — Intermediate</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;900&family=DM+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F6F2; --surface: #FFFFFF; --text: #18180F; --muted: #6B6B60; --border: rgba(0,0,0,0.09);
+  --c-prof: #1850A0; --c-prof-bg: #E8F0FC; --c-prof-dark: #0C3470;
+  --c-place: #0F6040; --c-place-bg: #E0F5EC; --c-place-dark: #074028;
+  --c-life: #4A3AB0; --c-life-bg: #EDEBFD; --c-life-dark: #2E2480;
+  --c-sport: #8C3018; --c-sport-bg: #FAE8E2; --c-sport-dark: #5C1C08;
+  --c-all: #7A4800; --c-all-bg: #FEF3E0; --c-all-dark: #4A2C00;
+  --radius: 10px; --radius-lg: 16px;
+  --sidebar-w: 270px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;}
+
+.app{display:flex;flex-direction:column;min-height:100vh;padding:14px 20px 14px;gap:10px;}
+
+/* ── nav ── */
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.nav-title{font-family:'Outfit',sans-serif;font-weight:700;font-size:17px;letter-spacing:-0.3px;flex-shrink:0;}
+.nav-spacer{flex:1;}
+.nav-cfg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.nav-cfg select{font-size:12px;font-family:'DM Sans',sans-serif;border:1px solid var(--border);border-radius:8px;padding:5px 8px;background:var(--surface);color:var(--text);cursor:pointer;outline:none;}
+.nav-cfg select:hover{border-color:rgba(0,0,0,0.2);}
+.pill-btn{font-size:12px;font-family:'DM Sans',sans-serif;border:1px solid var(--border);border-radius:20px;padding:5px 12px;background:var(--surface);color:var(--muted);cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.pill-btn:hover{border-color:rgba(0,0,0,0.2);color:var(--text);}
+.pill-btn.active{background:var(--text);color:var(--bg);border-color:transparent;}
+
+/* ── body row: game + sidebar ── */
+.body-row{display:flex;gap:12px;flex:1;min-height:0;}
+
+/* ── game column ── */
+.game-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;}
+
+/* ── team scores ── */
+.scores{display:flex;gap:6px;}
+.team-card{flex:1;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:10px 8px 8px;text-align:center;cursor:pointer;transition:all 0.15s;min-width:0;}
+.team-card:hover{border-color:rgba(0,0,0,0.2);}
+.team-card.active{border-color:var(--c-prof);border-width:2px;}
+.team-label{font-size:10px;color:var(--muted);letter-spacing:0.04em;margin-bottom:3px;}
+.team-score{font-family:'Outfit',sans-serif;font-weight:700;font-size:26px;line-height:1;color:var(--text);}
+.team-tag{font-size:9px;margin-top:4px;display:inline-block;padding:2px 7px;border-radius:10px;background:#E8F0FC;color:var(--c-prof);opacity:0;transition:opacity 0.2s;}
+.team-card.active .team-tag{opacity:1;}
+
+/* ── category tabs ── */
+.cat-tabs{display:flex;gap:5px;flex-wrap:wrap;}
+.cat-tab{font-size:13px;font-family:'DM Sans',sans-serif;border:1px solid var(--border);border-radius:20px;padding:6px 14px;background:var(--surface);color:var(--muted);cursor:pointer;transition:all 0.15s;}
+.cat-tab:hover{border-color:rgba(0,0,0,0.2);color:var(--text);}
+.cat-tab.on{border-color:transparent;font-weight:500;}
+.cat-tab.cat-all.on{background:var(--c-all-bg);color:var(--c-all-dark);}
+.cat-tab.cat-prof.on{background:var(--c-prof-bg);color:var(--c-prof-dark);}
+.cat-tab.cat-place.on{background:var(--c-place-bg);color:var(--c-place-dark);}
+.cat-tab.cat-life.on{background:var(--c-life-bg);color:var(--c-life-dark);}
+.cat-tab.cat-sport.on{background:var(--c-sport-bg);color:var(--c-sport-dark);}
+
+/* ── stage ── */
+.stage{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 2rem 1.5rem;gap:6px;min-height:240px;position:relative;}
+.stage-badges{display:flex;gap:7px;align-items:center;position:absolute;top:16px;left:18px;}
+.cat-badge{font-size:14px;font-weight:500;padding:5px 13px;border-radius:10px;}
+.cat-badge.cat-all{background:var(--c-all-bg);color:var(--c-all-dark);}
+.cat-badge.cat-prof{background:var(--c-prof-bg);color:var(--c-prof-dark);}
+.cat-badge.cat-place{background:var(--c-place-bg);color:var(--c-place-dark);}
+.cat-badge.cat-life{background:var(--c-life-bg);color:var(--c-life-dark);}
+.cat-badge.cat-sport{background:var(--c-sport-bg);color:var(--c-sport-dark);}
+.origin-badge{font-size:11px;padding:3px 10px;border-radius:10px;background:var(--bg);color:var(--muted);}
+.word-emoji{font-size:60px;line-height:1;text-align:center;display:none;margin-bottom:2px;}
+.word-emoji.visible{display:block;}
+.word-display{font-family:'Outfit',sans-serif;font-weight:900;font-size:80px;line-height:1.0;text-align:center;color:var(--text);letter-spacing:-2px;word-break:break-word;}
+.word-display.md{font-size:60px;letter-spacing:-1.5px;}
+.word-display.sm{font-size:44px;letter-spacing:-1px;}
+.word-display.xs{font-size:32px;letter-spacing:-0.5px;}
+.word-display.idle{color:var(--muted);font-weight:500;font-size:24px;letter-spacing:0;}
+.hint-text{font-size:13px;color:var(--muted);text-align:center;max-width:500px;line-height:1.6;font-style:italic;display:none;margin-top:4px;}
+.hint-text.visible{display:block;}
+.skip-note{font-size:11px;color:var(--muted);position:absolute;bottom:12px;right:16px;}
+
+/* ── round banner ── */
+.round-banner{font-size:14px;font-weight:500;padding:8px 16px;border-radius:var(--radius);background:var(--c-place-bg);color:var(--c-place-dark);display:none;text-align:center;}
+.round-banner.show{display:block;}
+
+/* ── controls ── */
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.timer-ring{position:relative;width:66px;height:66px;flex-shrink:0;}
+.timer-ring svg{transform:rotate(-90deg);}
+.timer-ring circle{fill:none;stroke-width:5;}
+.t-bg{stroke:rgba(0,0,0,0.08);}
+.t-fg{stroke:var(--c-prof);stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke 0.4s;}
+.t-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:700;font-size:19px;color:var(--text);}
+.ctrl-btns{display:flex;gap:7px;align-items:center;flex-wrap:wrap;flex:1;}
+.cbtn{font-family:'DM Sans',sans-serif;font-size:15px;padding:11px 20px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:all 0.15s;}
+.cbtn:hover{background:var(--bg);}
+.cbtn:active{transform:scale(0.97);}
+.cbtn.gotit{background:var(--c-place-dark);color:white;border-color:transparent;font-weight:500;font-size:16px;padding:12px 28px;}
+.cbtn.gotit:hover{background:var(--c-place);}
+.cbtn.start{background:var(--c-prof);color:white;border-color:transparent;font-weight:500;}
+.cbtn.start:hover{background:var(--c-prof-dark);}
+.cbtn.muted{color:var(--muted);font-size:13px;padding:8px 13px;}
+
+/* ── resize handle ── */
+.resize-handle{
+  width:8px;
+  flex-shrink:0;
+  cursor:col-resize;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:4px;
+  transition:background 0.15s;
+}
+.resize-handle:hover,.resize-handle.dragging{background:rgba(0,0,0,0.06);}
+.resize-dots{display:flex;flex-direction:column;gap:3px;}
+.resize-dots span{display:block;width:3px;height:3px;border-radius:50%;background:var(--muted);opacity:0.5;}
+
+/* ── sidebar ── */
+.ref-sidebar{
+  width:var(--sidebar-w);
+  flex-shrink:0;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  transition:width 0.25s ease, opacity 0.25s ease, margin-left 0.25s ease;
+}
+.ref-sidebar.hidden{
+  width:0;
+  opacity:0;
+  margin-left:-12px;
+  pointer-events:none;
+}
+.ref-sidebar-inner{
+  padding:16px 14px;
+  overflow-y:auto;
+  flex:1;
+  min-width:var(--sidebar-w);
+}
+.ref-sidebar-title{
+  font-family:'Outfit',sans-serif;
+  font-weight:700;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:0.1em;
+  color:var(--muted);
+  margin-bottom:14px;
+}
+.ref-group{margin-bottom:13px;}
+.ref-group:last-child{margin-bottom:0;}
+.ref-group-title{
+  font-size:10px;
+  font-weight:500;
+  text-transform:uppercase;
+  letter-spacing:0.07em;
+  color:var(--muted);
+  margin-bottom:5px;
+}
+.ref-words{display:flex;flex-wrap:wrap;gap:4px;}
+.ref-word{
+  font-size:12px;
+  font-family:'DM Sans',sans-serif;
+  padding:3px 8px;
+  background:var(--bg);
+  border-radius:6px;
+  color:var(--text);
+  white-space:nowrap;
+}
+.ref-word.strong{font-weight:500;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- nav -->
+  <div class="nav">
+    <div class="nav-title">Modal Hot Seat</div>
+    <div class="nav-spacer"></div>
+    <div class="nav-cfg">
+      <button class="pill-btn" id="hints-btn" onclick="toggleHints()">Show hints</button>
+      <button class="pill-btn active" id="ref-btn" onclick="toggleRef()">Hide modal list</button>
+      <select id="team-sel" onchange="initTeams()">
+        <option value="4">4 teams</option>
+        <option value="5" selected>5 teams</option>
+        <option value="6">6 teams</option>
+      </select>
+      <select id="timer-sel">
+        <option value="45">45 s</option>
+        <option value="60" selected>60 s</option>
+        <option value="90">90 s</option>
+        <option value="120">2 min</option>
+      </select>
+      <button class="pill-btn" onclick="fullReset()">Reset all</button>
+    </div>
+  </div>
+
+  <!-- body row -->
+  <div class="body-row">
+
+    <!-- game column -->
+    <div class="game-col">
+      <div class="scores" id="scores"></div>
+      <div class="cat-tabs" id="cat-tabs"></div>
+      <div class="round-banner" id="round-banner"></div>
+      <div class="stage">
+        <div class="stage-badges">
+          <div class="cat-badge" id="cat-badge">All</div>
+          <div class="origin-badge" id="origin-badge" style="display:none"></div>
+        </div>
+        <div class="word-emoji" id="emoji-el"></div>
+        <div class="word-display idle" id="word-el">choose a category &amp; press start</div>
+        <div class="hint-text" id="hint-el"></div>
+        <div class="skip-note" id="skip-note"></div>
+      </div>
+      <div class="controls">
+        <div class="timer-ring">
+          <svg width="66" height="66" viewBox="0 0 66 66">
+            <circle class="t-bg" cx="33" cy="33" r="28"/>
+            <circle class="t-fg" id="t-arc" cx="33" cy="33" r="28" stroke-dasharray="175.9" stroke-dashoffset="0"/>
+          </svg>
+          <div class="t-num" id="t-num">60</div>
+        </div>
+        <div class="ctrl-btns" id="ctrl-btns"></div>
+      </div>
+    </div>
+
+    <!-- resize handle -->
+    <div class="resize-handle" id="resize-handle">
+      <div class="resize-dots">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- modal reference sidebar -->
+    <div class="ref-sidebar" id="ref-sidebar">
+      <div class="ref-sidebar-inner">
+        <div class="ref-sidebar-title">Modal verb reference</div>
+        <div id="ref-grid"></div>
+      </div>
+    </div>
+
+  </div><!-- end body-row -->
+
+</div>
+<script>
+const MODAL_REF=[
+  {title:'Ability',words:['can','could','be able to']},
+  {title:'Permission',words:['can','could','may']},
+  {title:'Obligation',words:['must','have to','need to']},
+  {title:'Prohibition',words:["mustn't","can't"]},
+  {title:'Advice',words:['should',"shouldn't",'ought to','had better']},
+  {title:'No obligation',words:["don't have to","needn't"]},
+  {title:'Possibility',words:['might','may','could']},
+  {title:'Deduction (now)',words:['must be',"can't be",'might be','could be']},
+  {title:'Deduction (past)',words:['must have + p.p.',"can't have + p.p.",'might have + p.p.']},
+  {title:'Past regret',words:['should have + p.p.',"shouldn't have + p.p.",'could have + p.p.']},
+  {title:'Hypothetical',words:['would',"wouldn't",'could','might','would have + p.p.']},
+];
+
+const CATS_DEF=[
+  {id:'all',label:'All categories'},
+  {id:'prof',label:'Professions'},
+  {id:'place',label:'Places'},
+  {id:'life',label:'Life situations'},
+  {id:'sport',label:'Sports'},
+];
+
+const WORDS={
+  prof:[
+    {w:'doctor',e:'🩺',h:"What must this person do every day? What can/can't patients do? What should you never do?"},
+    {w:'pilot',e:'✈️',h:"What skills must you have? What can/can't passengers do? What must the pilot always check?"},
+    {w:'chef',e:'👨‍🍳',h:"What must this person do? What should/shouldn't they use? What can they make?"},
+    {w:'police officer',e:'👮',h:"What can this person do that others can't? What must they do? What must citizens do when they see one?"},
+    {w:'lawyer',e:'⚖️',h:"What must this person do for their clients? What should they never do? What can they help with?"},
+    {w:'firefighter',e:'🚒',h:"What must this person do in an emergency? What shouldn't people do near fires? What should you do if you see one?"},
+    {w:'nurse',e:'💉',h:"What must this person do every shift? What might they have to do at night? What can/can't patients do?"},
+    {w:'architect',e:'📐',h:"What must this person be good at? What should a good building have? What can they design?"},
+    {w:'journalist',e:'📰',h:"What must this person find out? What shouldn't they do? What can they publish?"},
+    {w:'judge',e:'🔨',h:"What can this person do that most people can't? What must they be? What must people do in their presence?"},
+    {w:'astronaut',e:'🚀',h:"What must you be able to do to become one? What can't you do in space? What must you train for years to do?"},
+    {w:'dentist',e:'🦷',h:"What should you do before visiting one? What must they do carefully? What shouldn't you eat if you want to avoid them?"},
+    {w:'surgeon',e:'🏥',h:"What must this person do perfectly every time? What can't they do before an operation? What should patients do to recover?"},
+    {w:'lifeguard',e:'🏊',h:"What must swimmers do? What can't you do at the pool? What might this person have to do in an emergency?"},
+    {w:'zookeeper',e:'🦁',h:"What must this person do every day? What can/can't visitors do? What might the animals need?"},
+    {w:'vet',e:'🐾',h:"What should pet owners do regularly? What might this person have to do in an emergency? What must animals be able to do after a visit?"},
+    {w:'mechanic',e:'🔧',h:"What should you do when your car breaks? What might be wrong? What must this person be good at?"},
+    {w:'electrician',e:'⚡',h:"What must you never do near electricity? What should this person always check? What can they repair?"},
+    {w:'personal trainer',e:'💪',h:"What should they tell you to do? What shouldn't you eat? What must you do to see results?"},
+    {w:'taxi driver',e:'🚕',h:"What must this person know? What can/can't passengers do in the car? What should they always have?"},
+    {w:'professor',e:'🎓',h:"What must this person be an expert in? What should students do in their class? What can they help you with?"},
+    {w:'detective',e:'🔍',h:"What must this person be able to do? What might they look for? What should a suspect never do?"},
+    {w:'librarian',e:'📚',h:"What must visitors do in this place? What can they borrow? What happens if you don't return things on time?"},
+  ],
+  place:[
+    {w:'library',e:'📖',h:"What must/can't you do here? What can you borrow? What should you do if you need help?"},
+    {w:'swimming pool',e:'🏊',h:"What must you wear? What can't you do near the water? What should you do before getting in?"},
+    {w:'hospital',e:'🏥',h:"What must patients do? What shouldn't visitors bring? What might you have to do in an emergency?"},
+    {w:'airport',e:'🛫',h:"What must you show? What can't you bring? What should you do if you might miss your flight?"},
+    {w:'prison',e:'🔒',h:"What can't people here do? What must they do every day? What might they have to do to leave early?"},
+    {w:'beach',e:'🏖️',h:"What can you do here? What shouldn't you leave behind? What might happen if the weather changes?"},
+    {w:'cinema',e:'🎬',h:"What must/can't you do during the film? What should you do if you arrive late? What can you buy there?"},
+    {w:'gym',e:'🏋️',h:"What should you do when you arrive? What must you wipe down after use? What can you train there?"},
+    {w:'museum',e:'🏛️',h:"What can't you touch? What should you do to learn more? What might you see there?"},
+    {w:'theme park',e:'🎢',h:"What must you be tall enough to do? What shouldn't you eat before a ride? What might happen if it rains?"},
+    {w:'stadium',e:'🏟️',h:"What must fans do? What can't you bring? What might happen if your team wins?"},
+    {w:'zoo',e:'🦒',h:"What must you never do with the animals? What can you see there? What should you bring?"},
+    {w:'theatre',e:'🎭',h:"What must you do before the show starts? What can't you do during a performance? What should you wear?"},
+    {w:'train station',e:'🚉',h:"What must you have to travel? What might happen if you're late? What can you buy there?"},
+    {w:'supermarket',e:'🛒',h:"What can you find there? What must you do at the checkout? What should you bring so you don't forget anything?"},
+    {w:'courtroom',e:'⚖️',h:"What must everyone do when the judge enters? What can't you say without evidence? What might happen if you're found guilty?"},
+    {w:'submarine',e:'🌊',h:"What must the crew be able to do? What can't you do on board? What might happen if something goes wrong deep underwater?"},
+    {w:'space station',e:'🛸',h:"What must astronauts do every day to stay healthy? What can't they do in zero gravity? What might they see from the window?"},
+    {w:'cemetery',e:'🪦',h:"What should visitors do out of respect? What must you never do there? What might you find?"},
+    {w:'lighthouse',e:'🔦',h:"What must the keeper do every night? What would happen if they forgot? What can ships do because of it?"},
+    {w:'volcano',e:'🌋',h:"What can't you do near an active one? What might happen if it erupts? What should local people do?"},
+    {w:'cave',e:'🦇',h:"What must you bring? What could happen if you go in alone? What might you find inside?"},
+  ],
+  life:[
+    {w:'sitting an exam',e:'📝',h:"What must you do? What can't you do? What should you have done the night before?"},
+    {w:'being grounded',e:'😤',h:"What can't you do? What must you have done? What should you do to be allowed out again?"},
+    {w:'first date',e:'💘',h:"What should you do? What shouldn't you say? What might happen if it goes well... or badly?"},
+    {w:'job interview',e:'👔',h:"What must you do to prepare? What shouldn't you do when you arrive? What could you say to impress them?"},
+    {w:'driving test',e:'🚗',h:"What must you show the examiner? What can't you do? What might happen if you fail?"},
+    {w:'winning the lottery',e:'🎰',h:"What could you do with the money? What would you never do? What should you tell people?"},
+    {w:'being late for school',e:'😰',h:"What must you say to the teacher? What should you have done? What might happen if it's not the first time?"},
+    {w:'getting lost abroad',e:'🗺️',h:"What should you do first? Who could you ask? What must you have with you at all times?"},
+    {w:'stuck in a traffic jam',e:'🚙',h:"What can't you do? What should you have done? What might you do to pass the time?"},
+    {w:'starting at a new school',e:'🎒',h:"What should you do to make friends? What must you find out on the first day? What might you feel?"},
+    {w:'camping in the rain',e:'⛺',h:"What must you have brought? What should you do to stay dry? What might happen if you didn't prepare?"},
+    {w:'missing a flight',e:'😱',h:"What must you do immediately? What should you have done? What might the airline offer you?"},
+    {w:'falling in love',e:'💕',h:"What should you do? What might happen if you say nothing? What could go wrong?"},
+    {w:'babysitting',e:'👶',h:"What must you do to keep everyone safe? What shouldn't you let happen? What could you do if there's an emergency?"},
+    {w:'moving house',e:'📦',h:"What must you do weeks before? What might you forget? What should you do on the first night?"},
+    {w:'being in hospital',e:'🛏️',h:"What must patients do? What might the doctors say? What should visitors bring?"},
+    {w:'planning a wedding',e:'💍',h:"What must you book months in advance? What might go wrong? What should you not forget?"},
+    {w:'learning to drive',e:'🚘',h:"What must you practise? What can't you do on your own yet? What should your instructor tell you?"},
+    {w:'running a marathon',e:'🏃',h:"What must you do for months before? What shouldn't you do on race day? What might you feel at the finish?"},
+  ],
+  sport:[
+    {w:'basketball',e:'🏀',h:"How many players must be on the court? What can't you do with the ball? What must you do to score?"},
+    {w:'tennis',e:'🎾',h:"Where must the ball land? What happens if it doesn't? What should a player do between points?"},
+    {w:'swimming',e:'🏊',h:"What must competitors wear? What strokes can they use? What shouldn't you do before a race?"},
+    {w:'boxing',e:'🥊',h:"What can't a fighter do? What must the referee do? What should a fighter do to win on points?"},
+    {w:'golf',e:'⛳',h:"What must you count? What shouldn't you do while someone is taking a shot? What could happen if you lose a ball?"},
+    {w:'gymnastics',e:'🤸',h:"What must athletes be able to do? What might judges deduct points for? What should you train for years to achieve?"},
+    {w:'rugby',e:'🏉',h:"Which direction must you pass the ball? What can't you do in a tackle? What should players do in a scrum?"},
+    {w:'volleyball',e:'🏐',h:"How many times can one team touch the ball? What must the server do? What can't the ball do?"},
+    {w:'cycling',e:'🚴',h:"What must cyclists wear? What shouldn't they do on the road? What could happen if they don't follow the rules?"},
+    {w:'skiing',e:'⛷️',h:"What must you wear on the slopes? What can't you do on a red run as a beginner? What might happen in an avalanche?"},
+    {w:'surfing',e:'🏄',h:"What must the waves be like? What should you never do on a crowded break? What might a beginner have to practise first?"},
+    {w:'ice hockey',e:'🏒',h:"What must players wear for safety? What can't you do with your stick? What should the goalie be able to do?"},
+    {w:'wrestling',e:'🤼',h:"What must you do to win? What can't you do to your opponent? What should you be able to do to compete?"},
+    {w:'archery',e:'🏹',h:"What must you never do with an arrow? What should you check before shooting? What might happen if your aim is perfect?"},
+    {w:'horse riding',e:'🐴',h:"What must you wear? What should you never do to spook the horse? What might the horse need after a ride?"},
+    {w:'table tennis',e:'🏓',h:"How must you serve? What can't the ball bounce on? What should you do if the ball hits the net and still goes over?"},
+    {w:'Formula 1',e:'🏎️',h:"How fast can these cars go? What must drivers wear? What might happen during a pit stop?"},
+    {w:'baseball',e:'⚾',h:"What must the batter do? What can't a pitcher do? What happens if you miss three times?"},
+    {w:'cricket',e:'🏏',h:"What must the bowler do? What can't the batsman do? What might happen if it rains during a match?"},
+    {w:'martial arts',e:'🥋',h:"What must students show their instructor? What should you never do outside the dojo? What can a black belt do?"},
+    {w:'pole vault',e:'🥇',h:"What must the athlete do with the pole? What height might a champion clear? What could go wrong?"},
+    {w:'water polo',e:'🤽',h:"What must players be able to do? What can't they touch? What should a goalkeeper do?"},
+  ]
+};
+
+let catIdx=0,teamCount=5,scores=[],activeTeam=0;
+let shuffled=[],wordIdx=0,skips=0,roundGot=0;
+let timerSec=60,timerTotal=60,timerInterval=null;
+let phase='idle',showHints=false,refOpen=true;
+
+function shuffle(a){return [...a].sort(()=>Math.random()-0.5);}
+
+function getWordsForCat(idx){
+  if(idx===0){
+    const all=[],keys=['prof','place','life','sport'],labels=['Professions','Places','Life situations','Sports'];
+    keys.forEach((k,i)=>WORDS[k].forEach(w=>all.push({...w,origin:labels[i]})));
+    return shuffle(all);
+  }
+  return shuffle(WORDS[['prof','place','life','sport'][idx-1]].map(w=>({...w,origin:''})));
+}
+
+function initTeams(){
+  teamCount=parseInt(document.getElementById('team-sel').value);
+  scores=Array(teamCount).fill(0);activeTeam=0;renderScores();
+}
+
+function renderScores(){
+  document.getElementById('scores').innerHTML=Array.from({length:teamCount},(_,i)=>`
+    <div class="team-card${i===activeTeam?' active':''}" onclick="setActive(${i})">
+      <div class="team-label">Team ${i+1}</div>
+      <div class="team-score" id="ts${i}">${scores[i]}</div>
+      <div class="team-tag">up now</div>
+    </div>`).join('');
+}
+
+function setActive(i){if(phase!=='playing'){activeTeam=i;renderScores();}}
+
+function renderCats(){
+  document.getElementById('cat-tabs').innerHTML=CATS_DEF.map((c,i)=>
+    `<button class="cat-tab cat-${c.id}${i===catIdx?' on':''}" onclick="pickCat(${i})">${c.label}</button>`
+  ).join('');
+}
+
+function pickCat(i){
+  if(phase==='playing')return;
+  catIdx=i;shuffled=getWordsForCat(i);wordIdx=0;renderCats();updateStage();
+}
+
+function updateStage(){
+  const badge=document.getElementById('cat-badge');
+  const catKey=['all','prof','place','life','sport'][catIdx];
+  badge.className=`cat-badge cat-${catKey}`;
+  badge.textContent=CATS_DEF[catIdx].label;
+  if(phase==='idle'||phase==='done')return;
+  const item=shuffled[wordIdx]||{w:'—',e:'',h:'',origin:''};
+  const el=document.getElementById('word-el');
+  const len=item.w.length;
+  el.className='word-display'+(len>20?' xs':len>14?' sm':len>9?' md':'');
+  el.textContent=item.w;
+  const emojiEl=document.getElementById('emoji-el');
+  emojiEl.textContent=item.e||'';
+  emojiEl.className='word-emoji'+(item.e?' visible':'');
+  document.getElementById('hint-el').textContent=item.h||'';
+  document.getElementById('hint-el').className='hint-text'+(showHints?' visible':'');
+  const ob=document.getElementById('origin-badge');
+  if(catIdx===0&&item.origin){ob.textContent=item.origin;ob.style.display='';}
+  else{ob.style.display='none';}
+  document.getElementById('skip-note').textContent=skips>0?`${skips} skip${skips>1?'s':''} this round`:'';
+}
+
+function renderCtrlBtns(){
+  const b=document.getElementById('ctrl-btns');
+  if(phase==='idle'){
+    b.innerHTML=`<button class="cbtn start" onclick="startRound()">Start round &rarr;</button>`;
+  }else if(phase==='playing'){
+    b.innerHTML=`<button class="cbtn gotit" onclick="gotIt()">Got it!</button>
+      <button class="cbtn" onclick="doSkip()">Skip</button>
+      <button class="cbtn muted" onclick="pauseRound()">Pause</button>`;
+  }else if(phase==='paused'){
+    b.innerHTML=`<button class="cbtn start" onclick="resumeRound()">Resume</button>
+      <button class="cbtn muted" onclick="endRound()">End round</button>`;
+  }else if(phase==='done'){
+    b.innerHTML=`<button class="cbtn start" onclick="nextTeam()">Next team &rarr;</button>`;
+  }
+}
+
+function startRound(){
+  timerTotal=parseInt(document.getElementById('timer-sel').value);
+  timerSec=timerTotal;skips=0;roundGot=0;
+  shuffled=getWordsForCat(catIdx);wordIdx=0;phase='playing';
+  document.getElementById('round-banner').classList.remove('show');
+  renderCtrlBtns();updateTimerUI();updateStage();runTimer();
+}
+
+function gotIt(){
+  if(phase!=='playing')return;
+  scores[activeTeam]++;roundGot++;
+  document.getElementById('ts'+activeTeam).textContent=scores[activeTeam];
+  wordIdx=(wordIdx+1)%shuffled.length;skips=0;updateStage();
+}
+
+function doSkip(){
+  if(phase!=='playing')return;
+  skips++;wordIdx=(wordIdx+1)%shuffled.length;updateStage();
+}
+
+function pauseRound(){stopTimer();phase='paused';renderCtrlBtns();}
+function resumeRound(){phase='playing';renderCtrlBtns();runTimer();}
+function endRound(){stopTimer();finishRound();}
+
+function finishRound(){
+  phase='done';stopTimer();timerSec=0;updateTimerUI();
+  const banner=document.getElementById('round-banner');
+  banner.textContent=`Round over! Team ${activeTeam+1} got ${roundGot} word${roundGot!==1?'s':''} (+${roundGot} ${roundGot!==1?'points':'point'})`;
+  banner.classList.add('show');
+  const el=document.getElementById('word-el');
+  el.className='word-display idle';
+  el.textContent=`Team ${activeTeam+1}: ${scores[activeTeam]} pts`;
+  document.getElementById('emoji-el').className='word-emoji';
+  document.getElementById('hint-el').classList.remove('visible');
+  document.getElementById('skip-note').textContent='';
+  document.getElementById('origin-badge').style.display='none';
+  renderScores();renderCtrlBtns();
+}
+
+function nextTeam(){
+  activeTeam=(activeTeam+1)%teamCount;phase='idle';
+  timerTotal=parseInt(document.getElementById('timer-sel').value);
+  timerSec=timerTotal;updateTimerUI();
+  const el=document.getElementById('word-el');
+  el.className='word-display idle';
+  el.textContent='choose a category & press start';
+  document.getElementById('emoji-el').className='word-emoji';
+  document.getElementById('hint-el').classList.remove('visible');
+  document.getElementById('skip-note').textContent='';
+  document.getElementById('round-banner').classList.remove('show');
+  renderScores();renderCtrlBtns();
+}
+
+function runTimer(){
+  stopTimer();
+  timerInterval=setInterval(()=>{timerSec--;updateTimerUI();if(timerSec<=0)finishRound();},1000);
+}
+function stopTimer(){clearInterval(timerInterval);}
+
+function updateTimerUI(){
+  const frac=timerTotal>0?timerSec/timerTotal:0;
+  const arc=document.getElementById('t-arc');
+  const num=document.getElementById('t-num');
+  arc.style.strokeDashoffset=175.9*(1-frac);
+  num.textContent=timerSec;
+  if(timerSec<=10){arc.style.stroke='#C0320F';num.style.color='#C0320F';}
+  else if(timerSec<=20){arc.style.stroke='#8C5E00';num.style.color='#8C5E00';}
+  else{arc.style.stroke='var(--c-prof)';num.style.color='var(--text)';}
+}
+
+function toggleHints(){
+  showHints=!showHints;
+  const btn=document.getElementById('hints-btn');
+  btn.classList.toggle('active',showHints);
+  btn.textContent=showHints?'Hide hints':'Show hints';
+  if(phase==='playing'||phase==='paused')
+    document.getElementById('hint-el').classList.toggle('visible',showHints);
+}
+
+function toggleRef(){
+  refOpen=!refOpen;
+  const btn=document.getElementById('ref-btn');
+  btn.classList.toggle('active',refOpen);
+  btn.textContent=refOpen?'Hide modal list':'Show modal list';
+  document.getElementById('ref-sidebar').classList.toggle('hidden',!refOpen);
+  document.getElementById('resize-handle').style.display=refOpen?'':'none';
+}
+
+function renderRef(){
+  document.getElementById('ref-grid').innerHTML=MODAL_REF.map(g=>`
+    <div class="ref-group">
+      <div class="ref-group-title">${g.title}</div>
+      <div class="ref-words">${g.words.map(w=>`<span class="ref-word${w.length<8?' strong':''}">${w}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+function fullReset(){
+  stopTimer();scores=Array(teamCount).fill(0);activeTeam=0;
+  phase='idle';wordIdx=0;skips=0;roundGot=0;
+  timerTotal=parseInt(document.getElementById('timer-sel').value);timerSec=timerTotal;
+  const el=document.getElementById('word-el');
+  el.className='word-display idle';el.textContent='choose a category & press start';
+  document.getElementById('emoji-el').className='word-emoji';
+  document.getElementById('hint-el').classList.remove('visible');
+  document.getElementById('skip-note').textContent='';
+  document.getElementById('round-banner').classList.remove('show');
+  document.getElementById('origin-badge').style.display='none';
+  updateTimerUI();renderScores();renderCtrlBtns();
+}
+
+// ── resizable sidebar ──
+(function(){
+  const handle = document.getElementById('resize-handle');
+  const sidebar = document.getElementById('ref-sidebar');
+  const inner = sidebar.querySelector('.ref-sidebar-inner');
+  let dragging = false, startX = 0, startW = 0;
+
+  handle.addEventListener('mousedown', e => {
+    if (!refOpen) return;
+    dragging = true;
+    startX = e.clientX;
+    startW = sidebar.offsetWidth;
+    handle.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'col-resize';
+  });
+
+  document.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const delta = startX - e.clientX;
+    const newW = Math.min(420, Math.max(180, startW + delta));
+    sidebar.style.width = newW + 'px';
+    inner.style.minWidth = newW + 'px';
+  });
+
+  document.addEventListener('mouseup', () => {
+    if (!dragging) return;
+    dragging = false;
+    handle.classList.remove('dragging');
+    document.body.style.userSelect = '';
+    document.body.style.cursor = '';
+  });
+})();
+
+initTeams();renderCats();renderCtrlBtns();renderRef();updateTimerUI();
+</script>
+</body>
+</html>

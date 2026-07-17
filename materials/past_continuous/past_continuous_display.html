@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Past Continuous — Activity Display</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Trebuchet MS',Verdana,sans-serif;background:#f0f2f5;min-height:100vh;color:#1a1a1a}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.top-nav{display:flex;gap:0;background:#fff;border-bottom:1px solid #dde1e7;padding:0 1.5rem;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.nav-title{padding:16px 0;font-size:15px;font-weight:600;color:#888;margin-right:1.5rem;letter-spacing:.02em}
+.nav-btn{padding:16px 24px;font-size:15px;font-weight:500;border:none;background:none;cursor:pointer;color:#888;border-bottom:3px solid transparent;transition:all .2s;font-family:inherit}
+.nav-btn.active{color:#1a1a1a;border-bottom-color:#3b7dd8}
+.nav-btn:hover:not(.active){color:#1a1a1a;background:#f8f9fb}
+.screen{display:none;flex:1;padding:1.5rem;gap:1rem}
+.screen.visible{display:flex}
+.chain-layout{display:grid;grid-template-columns:1fr 300px;gap:1.25rem;align-items:start;width:100%}
+.prompt-panel{background:#fff;border:1px solid #dde1e7;border-radius:14px;padding:1.75rem;display:flex;flex-direction:column;gap:1.25rem;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.panel-label{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#aaa}
+.big-prompt{font-size:28px;font-weight:500;line-height:1.45;color:#1a1a1a;min-height:120px;display:flex;align-items:center}
+.prompt-nav{display:flex;gap:10px;align-items:center}
+.prompt-counter{font-size:13px;color:#aaa}
+.arrow-btn{width:42px;height:42px;border-radius:9px;border:1px solid #dde1e7;background:#f8f9fb;cursor:pointer;font-size:18px;color:#666;display:flex;align-items:center;justify-content:center;transition:all .15s;font-family:inherit}
+.arrow-btn:hover:not(:disabled){background:#eef2f8;color:#1a1a1a;border-color:#b0bcd4}
+.arrow-btn:disabled{opacity:.3;cursor:default}
+.prompt-dots{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#dde1e7;cursor:pointer;transition:background .15s}
+.dot.active{background:#3b7dd8}
+.grammar-strip{background:#ebf3ff;border:1px solid #b8d4f8;border-radius:10px;padding:14px 18px;display:flex;gap:2rem;flex-wrap:wrap}
+.grammar-item{font-size:13.5px;color:#1a4a8a}
+.grammar-item b{font-weight:600}
+.verb-panel{background:#fff;border:1px solid #dde1e7;border-radius:14px;padding:1.4rem;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.verb-panel-title{font-size:14px;font-weight:600;color:#1a1a1a}
+.verb-group-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#aaa;margin-top:4px}
+.verb-tag{display:inline-block;margin:3px 3px 3px 0;padding:5px 11px;border-radius:7px;font-size:13px;border:1px solid}
+.verb-tag.purple{background:#f0effe;color:#3d2e9e;border-color:#c5bdf5}
+.verb-tag.teal{background:#e2f6ef;color:#0a5c40;border-color:#6dd4b0}
+.verb-tag.amber{background:#fef4e3;color:#6b3c06;border-color:#f5c96a}
+.alibi-layout{display:flex;flex-direction:column;gap:1.1rem;max-width:900px;margin:0 auto;width:100%}
+.crime-picker{display:flex;gap:10px;flex-wrap:wrap}
+.crime-pick-btn{flex:1;min-width:170px;padding:12px 16px;border-radius:10px;border:1px solid #dde1e7;background:#fff;cursor:pointer;font-family:inherit;font-size:13px;font-weight:500;color:#666;transition:all .15s;text-align:left;line-height:1.5}
+.crime-pick-btn.active{background:#fff0f0;color:#8b1a1a;border-color:#f5a5a5}
+.crime-pick-btn:hover:not(.active){background:#f8f9fb;color:#1a1a1a}
+.crime-pick-label{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:inherit;opacity:.65;display:block;margin-bottom:3px}
+.crime-card{background:#fff;border:1px solid #dde1e7;border-radius:14px;padding:1.75rem;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.crime-header{display:flex;align-items:center;gap:12px;margin-bottom:1.1rem}
+.crime-badge{background:#fff0f0;color:#8b1a1a;border:1px solid #f5a5a5;border-radius:7px;font-size:11px;font-weight:600;padding:4px 12px;letter-spacing:.06em;text-transform:uppercase}
+.crime-title{font-size:22px;font-weight:600;color:#1a1a1a}
+.crime-desc{font-size:18px;line-height:1.65;color:#1a1a1a;background:#fafbfc;border-radius:10px;padding:1.1rem 1.4rem;border-left:4px solid #e04a4a}
+.alibi-tabs{display:flex;gap:0;background:#fff;border:1px solid #dde1e7;border-radius:11px;overflow:hidden}
+.atab{flex:1;padding:12px 8px;font-size:13.5px;font-weight:500;border:none;background:none;cursor:pointer;color:#888;transition:all .15s;font-family:inherit;border-right:1px solid #dde1e7}
+.atab:last-child{border-right:none}
+.atab.active{background:#ebf3ff;color:#1a4a8a;font-weight:600}
+.atab:hover:not(.active){background:#f8f9fb;color:#1a1a1a}
+.atab-content{display:none}
+.atab-content.visible{display:block}
+.q-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.q-section{background:#fff;border:1px solid #dde1e7;border-radius:11px;padding:1.2rem;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.q-section-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#aaa;margin-bottom:10px}
+.q-list{display:flex;flex-direction:column;gap:7px}
+.q-item{font-size:14.5px;color:#1a1a1a;padding:7px 12px;background:#fafbfc;border-radius:7px;border:1px solid #eaedf1}
+.suspect-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.suspect-card{background:#fff;border:1px solid #dde1e7;border-radius:11px;padding:1.2rem}
+.sc-red{border-top:3px solid #e04a4a}
+.sc-blue{border-top:3px solid #3b7dd8}
+.sc-title{font-size:14px;font-weight:600;margin-bottom:10px;color:#1a1a1a}
+.sc-list{display:flex;flex-direction:column;gap:7px}
+.sc-item{font-size:13.5px;color:#444;padding:6px 12px;border-radius:7px;background:#fafbfc;border:1px solid #eaedf1}
+.verdict-box{background:#fff8e8;border:1px solid #f5c96a;border-radius:11px;padding:1.2rem;text-align:center;margin-top:.75rem}
+.verdict-text{font-size:15.5px;color:#4a2e06}
+.verdict-text b{font-weight:600}
+.grammar-cards{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grammar-card{background:#fff;border:1px solid #dde1e7;border-radius:11px;padding:1.2rem}
+.gc-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#aaa;margin-bottom:10px}
+.gc-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #eaedf1;font-size:14.5px}
+.gc-row:last-child{border-bottom:none}
+.gc-subj{color:#666}
+.gc-form{color:#1a4a8a;font-weight:600}
+.example-list{display:flex;flex-direction:column;gap:7px}
+.example-item{font-size:14px;color:#555;font-style:italic;padding:6px 12px;background:#fafbfc;border-radius:7px;border:1px solid #eaedf1}
+@media(max-width:640px){
+  .chain-layout{grid-template-columns:1fr}
+  .q-grid,.suspect-grid,.grammar-cards,.crime-picker{grid-template-columns:1fr}
+  .big-prompt{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top-nav">
+  <div class="nav-title">Past Continuous</div>
+  <button class="nav-btn active" onclick="showScreen('chain',this)">&#128218; Chain Story Game</button>
+  <button class="nav-btn" onclick="showScreen('alibi',this)">&#128373; Alibi Game</button>
+</div>
+
+<div class="screen visible" id="screen-chain">
+  <div class="chain-layout">
+    <div style="display:flex;flex-direction:column;gap:1.1rem">
+      <div class="prompt-panel">
+        <div class="panel-label">Starter prompt — read this out loud</div>
+        <div class="big-prompt" id="prompt-text"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <div class="prompt-nav">
+            <button class="arrow-btn" id="prev-btn" onclick="changePrompt(-1)">&#8592;</button>
+            <div class="prompt-dots" id="prompt-dots"></div>
+            <button class="arrow-btn" id="next-btn" onclick="changePrompt(1)">&#8594;</button>
+          </div>
+          <div class="prompt-counter" id="prompt-counter"></div>
+        </div>
+      </div>
+      <div class="grammar-strip">
+        <div class="grammar-item"><b>Pattern:</b> I was [verb-ing] when... + past simple</div>
+        <div class="grammar-item"><b>was</b> &rarr; I / he / she / it</div>
+        <div class="grammar-item"><b>were</b> &rarr; you / we / they</div>
+      </div>
+    </div>
+    <div class="verb-panel">
+      <div class="verb-panel-title">Verb bank</div>
+      <div>
+        <div class="verb-group-title">Actions</div>
+        <span class="verb-tag purple">walking</span><span class="verb-tag purple">running</span><span class="verb-tag purple">flying</span><span class="verb-tag purple">eating</span><span class="verb-tag purple">sleeping</span><span class="verb-tag purple">climbing</span><span class="verb-tag purple">dancing</span><span class="verb-tag purple">hiding</span><span class="verb-tag purple">chasing</span><span class="verb-tag purple">singing</span><span class="verb-tag purple">fighting</span><span class="verb-tag purple">floating</span>
+      </div>
+      <div>
+        <div class="verb-group-title">Everyday</div>
+        <span class="verb-tag teal">watching TV</span><span class="verb-tag teal">doing homework</span><span class="verb-tag teal">playing football</span><span class="verb-tag teal">listening to music</span><span class="verb-tag teal">cooking</span><span class="verb-tag teal">reading</span>
+      </div>
+      <div>
+        <div class="verb-group-title">Interrupt with...</div>
+        <span class="verb-tag amber">suddenly</span><span class="verb-tag amber">all of a sudden</span><span class="verb-tag amber">at that moment</span><span class="verb-tag amber">out of nowhere</span><span class="verb-tag amber">just then</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-alibi">
+  <div class="alibi-layout">
+    <div class="crime-picker" id="crime-picker"></div>
+    <div class="crime-card">
+      <div class="crime-header">
+        <div class="crime-badge">The Crime</div>
+        <div class="crime-title" id="crime-title"></div>
+      </div>
+      <div class="crime-desc" id="crime-desc"></div>
+    </div>
+    <div class="alibi-tabs">
+      <button class="atab active" onclick="showTab('questions',this)">Detective questions</button>
+      <button class="atab" onclick="showTab('suspects',this)">Suspect prep</button>
+      <button class="atab" onclick="showTab('grammar',this)">Grammar reference</button>
+    </div>
+    <div id="tab-questions" class="atab-content visible">
+      <div class="q-grid">
+        <div class="q-section">
+          <div class="q-section-title">Location</div>
+          <div class="q-list">
+            <div class="q-item">Where were you at the time?</div>
+            <div class="q-item">Were you inside or outside?</div>
+            <div class="q-item">How long were you there?</div>
+            <div class="q-item">When did you arrive / leave?</div>
+          </div>
+        </div>
+        <div class="q-section">
+          <div class="q-section-title">Activities</div>
+          <div class="q-list">
+            <div class="q-item">What were you doing at that time?</div>
+            <div class="q-item">What were you doing before that?</div>
+            <div class="q-item">Were you on your phone / eating / studying?</div>
+            <div class="q-item">Was anyone watching you?</div>
+          </div>
+        </div>
+        <div class="q-section">
+          <div class="q-section-title">About the other suspect</div>
+          <div class="q-list">
+            <div class="q-item">Was [name] with you?</div>
+            <div class="q-item">What was he/she doing?</div>
+            <div class="q-item">Were you talking to each other?</div>
+            <div class="q-item">Who was doing what exactly?</div>
+          </div>
+        </div>
+        <div class="q-section">
+          <div class="q-section-title">Detail traps</div>
+          <div class="q-list">
+            <div class="q-item">What were you wearing?</div>
+            <div class="q-item">Who else was nearby? What were they doing?</div>
+            <div class="q-item" id="q-specific"></div>
+            <div class="q-item">Did you hear or see anything unusual?</div>
+          </div>
+        </div>
+      </div>
+      <div class="verdict-box">
+        <div class="verdict-text"><b>Verdict rule:</b> 3 or more contradictions = <b style="color:#8b1a1a">GUILTY</b> &nbsp;|&nbsp; 2 or fewer = <b style="color:#1a5c2a">NOT GUILTY</b></div>
+      </div>
+    </div>
+    <div id="tab-suspects" class="atab-content">
+      <div class="suspect-grid">
+        <div class="suspect-card sc-red">
+          <div class="sc-title">Suspects — agree on everything (4 min outside)</div>
+          <div class="sc-list">
+            <div class="sc-item">Where were you at the time of the crime?</div>
+            <div class="sc-item">What were you doing? (2&#8211;3 activities)</div>
+            <div class="sc-item">What was the other suspect doing?</div>
+            <div class="sc-item">Who else was around? What were they doing?</div>
+            <div class="sc-item">What were you both wearing?</div>
+            <div class="sc-item">When did you arrive? When did you leave?</div>
+            <div class="sc-item" id="s-specific"></div>
+          </div>
+        </div>
+        <div class="suspect-card sc-blue">
+          <div class="sc-title">Useful language</div>
+          <div class="sc-list">
+            <div class="sc-item">I was [verb-ing]...</div>
+            <div class="sc-item">We were [verb-ing] together...</div>
+            <div class="sc-item">He/She was [verb-ing] at the same time...</div>
+            <div class="sc-item">We were both [verb-ing]...</div>
+            <div class="sc-item">I wasn't near [place], I was...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="tab-grammar" class="atab-content">
+      <div class="grammar-cards">
+        <div class="grammar-card">
+          <div class="gc-title">Was / Were</div>
+          <div class="gc-row"><span class="gc-subj">I / He / She / It</span><span class="gc-form">was + verb-ing</span></div>
+          <div class="gc-row"><span class="gc-subj">You / We / They</span><span class="gc-form">were + verb-ing</span></div>
+          <div class="gc-row"><span class="gc-subj">Questions</span><span class="gc-form">Were you + verb-ing?</span></div>
+          <div class="gc-row"><span class="gc-subj">Negative</span><span class="gc-form">wasn't / weren't + verb-ing</span></div>
+        </div>
+        <div class="grammar-card">
+          <div class="gc-title">Example sentences</div>
+          <div class="example-list">
+            <div class="example-item">I was waiting near the entrance.</div>
+            <div class="example-item">We were eating breakfast in the canteen.</div>
+            <div class="example-item">She was talking to a friend outside.</div>
+            <div class="example-item">They were doing homework in the library.</div>
+            <div class="example-item">What were you doing at that time?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const crimes=[
+  {id:0,short:"The Stolen Exam",title:"The Stolen Exam",desc:"Someone broke into the school the night before the maths exam and stole the test paper from the teacher\u2019s desk. Two students were seen near the school building that evening \u2014 <b>[Student A]</b> and <b>[Student B]</b>. What were they doing there so late?",specific:"Were you inside the school building at any point?",suspectQ:"Did you go near the school that evening? Why?"},
+  {id:1,short:"The Timetable Swap",title:"The Timetable Swap",desc:"Someone changed the class timetable on the main noticeboard, so the whole year turned up to the wrong lessons on Tuesday morning. It happened between 8:00am and 8:30am. Two students were seen near the noticeboard \u2014 <b>[Student A]</b> and <b>[Student B]</b>.",specific:"Were you standing near the noticeboard? What were you reading?",suspectQ:"Did you touch or look at the noticeboard that morning?"},
+  {id:2,short:"The Fake Notes",title:"The Fake Absence Notes",desc:"Someone slipped fake excuse notes into the school secretary\u2019s inbox for half the class, getting 15 students out of P.E. The notes appeared on Friday morning before 9am. Two students were seen near the school office \u2014 <b>[Student A]</b> and <b>[Student B]</b>.",specific:"Were you walking past the secretary's office that morning?",suspectQ:"Did you go near the secretary's office? What were you doing there?"}
+];
+let currentCrime=0;
+
+function renderCrime(){
+  const c=crimes[currentCrime];
+  document.getElementById('crime-title').textContent=c.title;
+  document.getElementById('crime-desc').innerHTML=c.desc;
+  document.getElementById('q-specific').textContent=c.specific;
+  document.getElementById('s-specific').textContent=c.suspectQ;
+  document.querySelectorAll('.crime-pick-btn').forEach((b,i)=>b.classList.toggle('active',i===currentCrime));
+}
+
+function buildCrimePicker(){
+  const p=document.getElementById('crime-picker');
+  crimes.forEach((c,i)=>{
+    const btn=document.createElement('button');
+    btn.className='crime-pick-btn'+(i===0?' active':'');
+    btn.innerHTML='<span class="crime-pick-label">Scenario '+(i+1)+'</span>'+c.short;
+    btn.onclick=()=>{currentCrime=i;renderCrime();};
+    p.appendChild(btn);
+  });
+}
+
+const prompts=[
+  "A penguin was crossing the road when...",
+  "The teacher was explaining maths when suddenly...",
+  "We were all sitting in class when the ceiling...",
+  "The astronaut was floating in space when...",
+  "A dragon was flying over the city when...",
+  "We were having a normal lunch when out of nowhere...",
+  "The school principal was giving a speech when..."
+];
+let current=0;
+
+function renderPrompt(){
+  document.getElementById('prompt-text').textContent=prompts[current];
+  document.getElementById('prompt-counter').textContent=(current+1)+' / '+prompts.length;
+  document.getElementById('prev-btn').disabled=current===0;
+  document.getElementById('next-btn').disabled=current===prompts.length-1;
+  const dots=document.getElementById('prompt-dots');
+  dots.innerHTML='';
+  prompts.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='dot'+(i===current?' active':'');
+    d.onclick=()=>{current=i;renderPrompt();};
+    dots.appendChild(d);
+  });
+}
+
+function changePrompt(dir){
+  current=Math.max(0,Math.min(prompts.length-1,current+dir));
+  renderPrompt();
+}
+
+function showScreen(id,btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('visible'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('visible');
+  btn.classList.add('active');
+}
+
+function showTab(id,btn){
+  document.querySelectorAll('.atab-content').forEach(t=>t.classList.remove('visible'));
+  document.querySelectorAll('.atab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('visible');
+  btn.classList.add('active');
+}
+
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('screen-chain').classList.contains('visible')){
+    if(e.key==='ArrowRight')changePrompt(1);
+    if(e.key==='ArrowLeft')changePrompt(-1);
+  }
+});
+
+buildCrimePicker();
+renderCrime();
+renderPrompt();
+</script>
+</body>
+</html>
