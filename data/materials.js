@@ -27,14 +27,14 @@
 
 const materials = [
   {
-    title:"Adjectives Practice - 2nd ESO",
+    title:"Adjectives Practice - Level 1 (2nd ESO)",
     description:"Students learn adjectives with 3 activities: (1) match the definition, (2) memory game with opposites, (3) sort into positive/negative/neutral",
     levels:["2nd ESO"], topics:["Adjectives"], type:"Interactive website",
-    skills:["Vocabulary"], format:"website", url:"materials/adjectives-practice-lev-1/adjectives-Lev1.html",
+    skills:["Vocabulary"], format:"website", url:"materials/adjectives-practice-lev-1/adjectives-game-Lev1.html",
     tags:["interactive", "online", "adjectives", "memory", "sort", "definition"]
   },
   {
-    title:"Adjectives Practice - 3rd ESO",
+    title:"Adjectives Practice - Level 2 (3rd ESO)",
     description:"Students learn adjectives with 3 activities: (1) match the definition, (2) memory game with opposites, (3) sort into positive/negative/neutral",
     levels:["3rd ESO"], topics:["Adjectives"], type:"Interactive website",
     skills:["Vocabulary"], format:"website", url:"materials/adjectives-practice-lev-2/adjectives-game-Lev2.html",

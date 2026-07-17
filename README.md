@@ -1,9 +1,12 @@
 **DISCLAIMER: This is just material I created while teaching English in Spain for the 2025/2026 school year. This is not accredited information or anything like that. Please use it as a reference in case it can help.**
 
+![Teaching resources website homepage](assets/screenshots/homepage.png)
+
 # To Do
 - change levels from Spain (ex. 1st ESO, 2nd ESO, 1st Bachillerato, etc...) to universal (ex. lower intermediate, upper intermediate, advanced, etc...)
 - Allow for two or more files to be included in a given activity since some have a website and a workbook, for example
 - Standardize filter values (ex. "Interactive website" vs. "Interactive Website")
+- Add website to my portfolio
 
 # Teaching Materials
 
