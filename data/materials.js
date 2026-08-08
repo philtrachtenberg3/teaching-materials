@@ -98,18 +98,14 @@ const materials = [
     tags:["compound words", "games", "bingo", "matching", "dominoes"]
   },
   {
-    title:"Conditionals Primer - 0, 1st, 2nd, 3rd",
-    description:"A quick primer explaining each conditional (0, 1st, 2nd, and 3rd), and some more detailed examples and comparisons for 2nd and 3rd conditional.",
+    title:"Conditionals Practice",
+    description:"A quick primer explaining each conditional (0, 1st, 2nd, and 3rd), and some more detailed examples and comparisons for 2nd and 3rd conditional. Practice activities include having students choose a category, writing sentences with each conditional, and creating a \"story chain\" with each type of conditional. Plus a specific activity for 3rd Conditional on different types of regrets.",
     levels:["3rd ESO", "4th ESO", "1st Bachillerato"], topics:["Conditionals"], type:"Interactive website",
-    skills:["Grammar"], attachments:[{label:"Website", format:"website", url:"materials/conditionals/conditionals_primer.html"}],
-    tags:["conditionals", "grammar", "primer", "0 conditional", "1st conditional", "2nd conditional", "3rd conditional"]
-  },
-  {
-    title:"Conditionals Practice Activities - 0, 1st, 2nd, 3rd",
-    description:"Several activities for students to practice each conditional, including choosing a category and writing sentences with each conditional and creating a \"story chain\" with each type of conditional. A specific activites for 3rd Conditional on different types of regrets.",
-    levels:["4th ESO", "1st Bachillerato"], topics:["Conditionals"], type:"Worksheet",
-    skills:["Grammar"], attachments:[{label:"PDF", format:"pdf", url:"materials/conditionals/conditionals_activities.pdf"}],
-    tags:["grammar", "conditionals", "activities", "regrets", "story chain"]
+    skills:["Grammar"], attachments:[
+      {label:"Primer", format:"website", url:"materials/conditionals/conditionals_primer.html"},
+      {label:"Practice Activities", format:"website", url:"materials/conditionals/conditionals_activities.pdf"}
+    ],
+    tags:["conditionals", "grammar", "primer", "0 conditional", "1st conditional", "2nd conditional", "3rd conditional", "story chain", "regrets"]
   },
   {
     title:"Controversial Statements",
