@@ -86,7 +86,8 @@ function matches(m){
   if(state.search){
     const hay = [m.title,m.description,m.type,
       ...asArray(m.levels),...asArray(m.topics),
-      ...asArray(m.skills),...asArray(m.tags)
+      ...asArray(m.skills),...asArray(m.tags),
+      ...asArray(m.attachments).map(a=>a.label)
     ].join(" ").toLowerCase();
     if(!hay.includes(state.search)) return false;
   }
@@ -106,23 +107,31 @@ function cardHTML(m,i){
     `<button class="badge type" data-group="type" data-value="${esc(m.type)}">${esc(m.type)}</button>`;
   const tags = asArray(m.tags).map(t=>
     `<button data-tag="${esc(t)}">#${esc(t)}</button>`).join("");
-  const linked = m.url && m.url !== "#";
-  const link = linked
-    ? `<a class="card-link" href="${esc(m.url)}" target="_blank" rel="noopener">
-         Open material
-         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-              stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
-       </a>`
-    : `<span class="card-link disabled">Link coming soon</span>`;
-  const fmt = m.format || "pdf";
+
+  const attachments = asArray(m.attachments);
+  const formatTags = attachments.map(a=>
+    `<span class="format-tag">${FORMAT_ICONS[a.format]||""}${FORMAT_LABEL[a.format]||""}</span>`
+  ).join("");
+  const links = attachments.map(a=>{
+    const linked = a.url && a.url !== "#";
+    const label = esc(a.label || FORMAT_LABEL[a.format] || "material");
+    return linked
+      ? `<a class="card-link" href="${esc(a.url)}" target="_blank" rel="noopener">
+           Open ${label}
+           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+         </a>`
+      : `<span class="card-link disabled">${label} coming soon</span>`;
+  }).join("");
+
   return `<article class="card" style="animation-delay:${Math.min(i,12)*40}ms">
-    <span class="format-tag">${FORMAT_ICONS[fmt]||""}${FORMAT_LABEL[fmt]||""}</span>
+    <div class="format-tags">${formatTags}</div>
     <div class="card-eyebrow">${topics}</div>
     <h3>${esc(m.title)}</h3>
     <p class="card-desc">${esc(m.description)}</p>
     <div class="card-meta">${levels}${typeBadge}${skills}</div>
     <div class="card-tags">${tags}</div>
-    ${link}
+    <div class="card-links">${links}</div>
   </article>`;
 }
 
