@@ -3,9 +3,6 @@
 ![Teaching resources website homepage](assets/screenshots/homepage.png)
 
 # To Do
-- change levels from Spain (ex. 1st ESO, 2nd ESO, 1st Bachillerato, etc...) to universal (ex. lower intermediate, upper intermediate, advanced, etc...)
-- Allow for two or more files to be included in a given activity since some have a website and a workbook, for example
-- Standardize filter values (ex. "Interactive website" vs. "Interactive Website")
 - Add website to my portfolio
 
 # Teaching Materials
@@ -15,7 +12,7 @@ I've created for ESO and Bachillerato classrooms.
 
 Includes worksheets, games, presentations, interactive websites and group
 activities across grammar, vocabulary, culture, and skills work — spanning
-1st ESO through 1st Bachillerato.
+CEFR levels A1 through B2 (roughly 1st ESO through Bachillerato).
 
 ## Project structure
 

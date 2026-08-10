@@ -3,10 +3,10 @@
    To add or change materials, open data/materials.js instead.
    ================================================================ */
 
-const LEVEL_ORDER = ["1st ESO","2nd ESO","3rd ESO","4th ESO","1st Bachillerato","2nd Bachillerato"];
+const LEVEL_ORDER = ["A1","A2","B1","B2","C1","C2"];
 
 const FILTERS = [
-  {key:"levels", group:"level", label:"Level"},
+  {key:"levels", group:"level", label:"CEFR level"},
   {key:"topics", group:"topic", label:"Language focus"},
   {key:"type",   group:"type",  label:"Activity type"},
   {key:"skills", group:"skill", label:"Skill"}
