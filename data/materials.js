@@ -172,18 +172,14 @@ const materials = [
     tags:["food", "drinks", "silverware"]
   },
   {
-    title:"Masterchef Activity",
-    description:"Fun activity for students learning foods & silverware. Groups receive 4-5 ingredients & 2-3 silverware items, and need to create full meals and present to the class. Another topic contains a worksheet for the Masterchef activity [Created with help of AI]",
+    title:"Masterchef Activity & Worksheet",
+    description:"Fun activity for students learning foods & silverware. Groups receive 4-5 ingredients & 2-3 silverware items, and need to create full meals and present to the class. Contains a worksheet for the Masterchef activity. On page 3, students can write out how the dish will taste, what it will look like, etc... And on page 4, they can vote on their favorite dishes from the class[Created with help of AI]",
     levels:["1st ESO"], topics:["Food"], type:"Group activity",
-    skills:["Vocabulary", "Creativity"], attachments:[{label:"Document", format:"doc", url:"materials/food/masterchef_grab_bag.docx"}],
-    tags:["food", "drinks", "silverware", "creative"]
-  },
-  {
-    title:"Masterchef Worksheet & Voting",
-    description:"Worksheet accompanying the Masterchef activity. On page 3, students can write out how the dish will taste, what it will look like, etc... And on page 4, they can vote on their favorite dishes from the class [Created with help of AI]",
-    levels:["1st ESO"], topics:["Food"], type:"Worksheet",
-    skills:["Vocabulary", "Writing"], attachments:[{label:"Document", format:"doc", url:"materials/food/masterchef_worksheet.docx"}],
-    tags:["food", "drinks", "silverware", "writing"]
+    skills:["Vocabulary", "Creativity"], attachments:[
+      {label:"Grab Bag", format:"doc", url:"materials/food/masterchef_grab_bag.docx"},
+      {label:"Worksheet", format:"doc", url:"materials/food/masterchef_worksheet.docx"}
+    ],
+    tags:["food", "drinks", "silverware", "creative", "writing"]
   },
   {
     title:"Modal Verbs Hot Seat",
@@ -201,16 +197,12 @@ const materials = [
   },
   {
     title:"Alibi Game (past continuous)",
-    description:"Two-part activity for students to practice past continuous. A 'crime' was committed, and 2 students need to be the 'suspects'. They create an alibi story as to where they were, what they were doing, etc... Another worksheet includes sample questions the 'detectives' can ask. Includes 3 different scenarios. Students like being creative here! [Created with help of AI]",
+    description:"Two-part activity for students to practice past continuous. A 'crime' was committed, and 2 students need to be the 'suspects'. They create an alibi story as to where they were, what they were doing, etc... Another worksheet includes sample questions the 'detectives' can ask. Includes 3 different scenarios. Students like being creative here! Activity includes a handout with sample questions and areas to take notes [Created with help of AI]",
     levels:["1st ESO", "2nd ESO"], topics:["Past Continuous"], type:"Game",
-    skills:["Grammar", "Storytelling"], attachments:[{label:"Website", format:"website", url:"materials/past_continuous/alibi_game_handouts.pdf"}],
-    tags:["past-continuous", "alibi", "detective", "crime"]
-  },
-  {
-    title:"Alibi Game Handout",
-    description:"The class handout for the Alibi Game. Includes questions for 'detectives' to ask, areas to take notes, and ideas for the 'suspects' to consider. Includes handouts for each of the 3 'crime' scenarios [Created with help of AI]",
-    levels:["1st ESO", "2nd ESO"], topics:["Past Continuous"], type:"Worksheet",
-    skills:["Grammar", "Storytelling"], attachments:[{label:"PDF", format:"pdf", url:"materials/past_continuous/alibi_game_handouts.pdf"}],
+    skills:["Grammar", "Storytelling"], attachments:[
+      {label:"Website", format:"website", url:"materials/past_continuous/past_continuous_display.html"},
+      {label:"Handout", format:"pdf", url:"materials/past_continuous/alibi_game_handouts.pdf"}
+    ],
     tags:["past-continuous", "alibi", "detective", "crime"]
   },
   {
@@ -222,17 +214,13 @@ const materials = [
   },
   {
     title:"Personality Adjectives - Class Activity",
-    description:"A series of activities for 23 personality-related adjectives. Includes a general vocab review, multiple choice definitions, opposites matching, and positive/negative association [Created with help of AI]",
+    description:"A series of activities for 23 personality-related adjectives. Includes a general vocab review, multiple choice definitions, opposites matching, and positive/negative association. Worksheet includes a fill-in-the-blank, Guess Who (with Spanish celebrities/footballers), Definitions, and a ranking qualities activity [Created with help of AI]",
     levels:["1st ESO", "2nd ESO"], topics:["Personality"], type:"Interactive website",
-    skills:["Vocabulary"], attachments:[{label:"Website", format:"website", url:"materials/personality/personality-adjectives-wholeclass.html"}],
-    tags:["personality", "adjectives", "interactive", "opposites"]
-  },
-  {
-    title:"Personality Adjectives - Worksheet",
-    description:"Practice using personality adjectives, including a fill-in-the-blank, Guess Who (with Spanish celebrities/footballers), Definitions, and a ranking qualities activity [Created with help of AI]",
-    levels:["1st ESO", "2nd ESO"], topics:["Personality"], type:"Worksheet",
-    skills:["Vocabulary"], attachments:[{label:"Website", format:"website", url:"materials/personality/personality-adjectives-worksheet.html"}],
-    tags:["personality", "adjectives", "fill-in-the-blank", "definitions", "guess-who"]
+    skills:["Vocabulary"], attachments:[
+      {label:"Website", format:"website", url:"materials/personality/personality-adjectives-wholeclass.html"},
+      {label:"Worksheet", format:"website", url:"materials/personality/personality-adjectives-worksheet.html"}
+    ],
+    tags:["personality", "adjectives", "interactive", "opposites", "guess-who", "definitions"]
   },
   {
     title:"Pictionary",
