@@ -80,7 +80,7 @@ const materials = [
     title:"Color Match Game",
     description:"A fun game for art class where a picture is shown and students need to use red, green, and blue sliders to get as close to the color as possible. Can be played with teams.",
     levels:["1st ESO", "2nd ESO"], topics:["Art", "Color Match"], type:"Game",
-    skills:["color match", "art", "competition"], attachments:[{label:"Website", format:"website", url:"materials/art/color-match-game-v2.html"}],
+    skills:["Color Match", "Art", "Competition"], attachments:[{label:"Website", format:"website", url:"materials/art/color-match-game-v2.html"}],
     tags:["art", "game", "color match", "sliders", "fun"]
   },
   {
