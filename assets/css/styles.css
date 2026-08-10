@@ -134,7 +134,17 @@ a{color:var(--accent);text-decoration:none;}
   display:grid;grid-template-columns:248px 1fr;
   gap:40px;padding-bottom:80px;
 }
-.sidebar{align-self:start;position:sticky;top:86px;}
+.sidebar{
+  align-self:start;position:sticky;top:86px;
+  max-height:calc(100vh - 86px - 24px);
+  overflow-y:auto;overscroll-behavior:contain;
+  padding-right:6px;
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+}
+.sidebar::-webkit-scrollbar{width:6px;}
+.sidebar::-webkit-scrollbar-track{background:transparent;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px;}
+.sidebar::-webkit-scrollbar-thumb:hover{background:var(--ink-faint);}
 
 /* ----- FILTERS ----- */
 .filter-head{
@@ -328,6 +338,7 @@ a{color:var(--accent);text-decoration:none;}
   .layout{grid-template-columns:1fr;gap:0;}
   .sidebar{
     position:static;display:none;
+    max-height:none;overflow-y:visible;
     margin-bottom:26px;padding-bottom:24px;
     border-bottom:1px solid var(--line);
   }
